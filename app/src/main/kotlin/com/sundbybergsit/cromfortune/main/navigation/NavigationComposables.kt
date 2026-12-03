@@ -1,11 +1,9 @@
 package com.sundbybergsit.cromfortune.main.navigation
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
-import kotlinx.coroutines.launch
 import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
@@ -16,13 +14,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -48,18 +43,18 @@ import androidx.compose.material.icons.outlined.SentimentDissatisfied
 import androidx.compose.material.icons.outlined.SentimentSatisfied
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -86,7 +81,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -109,12 +103,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
-import com.sundbybergsit.cromfortune.main.theme.AppTheme
 import com.sundbybergsit.cromfortune.algorithm.api.RecommendationAlgorithm
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromFortuneV1RecommendationAlgorithm
 import com.sundbybergsit.cromfortune.core.ui.BottomSheetContent
 import com.sundbybergsit.cromfortune.core.ui.BottomSheetMenuItem
-import com.sundbybergsit.cromfortune.domain.AssetCatalog
 import com.sundbybergsit.cromfortune.domain.AssetEvent
 import com.sundbybergsit.cromfortune.domain.AssetTransaction
 import com.sundbybergsit.cromfortune.domain.StockEvent
@@ -146,6 +138,7 @@ import com.sundbybergsit.cromfortune.main.stocks.ImportResult
 import com.sundbybergsit.cromfortune.main.stocks.MontroseCsvImporter
 import com.sundbybergsit.cromfortune.main.stocks.StockOrderRepository
 import com.sundbybergsit.cromfortune.main.stocks.StockSplitRepository
+import com.sundbybergsit.cromfortune.main.theme.AppTheme
 import com.sundbybergsit.cromfortune.main.ui.DayPicker
 import com.sundbybergsit.cromfortune.main.ui.PortfolioAddAlertDialog
 import com.sundbybergsit.cromfortune.main.ui.RegisterAssetTransactionDialog
@@ -160,6 +153,7 @@ import com.sundbybergsit.cromfortune.main.ui.home.view.OpinionatedStockOrderWrap
 import com.sundbybergsit.cromfortune.main.ui.notifications.Notifications
 import com.sundbybergsit.cromfortune.main.ui.notifications.NotificationsViewModel
 import com.sundbybergsit.cromfortune.main.ui.notifications.NotificationsViewModelFactory
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -276,7 +270,8 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                         try {
                             val transactionRepository = AssetTransactionRepository(localContext, portfolioName)
                             val splitRepository = StockSplitRepository(localContext, portfolioName)
-                            val existingTransactions = transactionRepository.assetIds().flatMap { transactionRepository.list(it) }
+                            val existingTransactions =
+                                transactionRepository.assetIds().flatMap { transactionRepository.list(it) }
                             val existingSplits = splitRepository.listAll()
 
                             val importResult = localContext.contentResolver.openInputStream(uri)?.use { inputStream ->
@@ -286,7 +281,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                     AvanzaCsvImporter().import(inputStream, existingTransactions, existingSplits)
                                 }
                             } ?: ImportResult(emptyList(), emptyList())
-                            
+
                             val transactions = importResult.transactions
                             val splits = importResult.splits
                             val importErrors = importResult.errors.toMutableList()
@@ -295,7 +290,10 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                 try {
                                     val allTransactions = existingTransactions + transactions
                                     val allSplits = existingSplits + splits
-                                    val balancedTransactions = ChronologicalBalanceValidator.ensureChronologicalBalance(allTransactions, allSplits)
+                                    val balancedTransactions = ChronologicalBalanceValidator.ensureChronologicalBalance(
+                                        allTransactions,
+                                        allSplits
+                                    )
 
                                     val groupedSplits = splits.groupBy { it.name }
                                     for ((symbol, assetSplits) in groupedSplits) {
@@ -316,10 +314,15 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                     importReport = Pair(0, importErrors)
                                 }
                             } else {
-                                importReport = Pair(0, importErrors.ifEmpty { listOf("Inga giltiga transaktioner eller splittar hittades i filen") })
+                                importReport = Pair(
+                                    0,
+                                    importErrors.ifEmpty { listOf("Inga giltiga transaktioner eller splittar hittades i filen") })
                             }
                         } catch (e: Exception) {
-                            importReport = Pair(0, listOf("Oväntat fel vid inläsning av fil: ${e.message ?: e.javaClass.simpleName}"))
+                            importReport = Pair(
+                                0,
+                                listOf("Oväntat fel vid inläsning av fil: ${e.message ?: e.javaClass.simpleName}")
+                            )
                         }
                     }
                 }
@@ -331,7 +334,10 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                         title = { Text(stringResource(SettingsR.string.settings_import_report_title)) },
                         text = {
                             Column(
-                                modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 300.dp)
+                                    .verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
@@ -559,6 +565,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                 )
                             }
                         }
+
                         is BottomSheetsHomeAllStocks -> {
                             val homeViewModel: HomeViewModel by activityBoundViewModel(factoryProducer = {
                                 HomeViewModelFactory(portfolioRepository = portfolioRepository)
@@ -594,6 +601,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                 )
                             }
                         }
+
                         is BottomSheetsHomeStock -> {
                             BottomSheetContent {
                                 BottomSheetMenuItem(
@@ -602,7 +610,11 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                         DialogHandler.showAssetNoteDialog(lastKey.portfolioName, lastKey.stockSymbol)
                                     },
                                     text = stringResource(
-                                        if (AssetNoteRepository.get(lastKey.portfolioName, lastKey.stockSymbol) == null) {
+                                        if (AssetNoteRepository.get(
+                                                lastKey.portfolioName,
+                                                lastKey.stockSymbol
+                                            ) == null
+                                        ) {
                                             R.string.action_note_add
                                         } else {
                                             R.string.action_note_edit
@@ -621,6 +633,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                 )
                             }
                         }
+
                         is BottomSheetsNotifications -> {
                             val localContext = LocalContext.current
                             val notificationsViewModel: NotificationsViewModel by activityBoundViewModel(factoryProducer = {
@@ -630,6 +643,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                 NotificationsItems(onClear = { notificationsViewModel.clearNotifications() })
                             }
                         }
+
                         is BottomSheetsSettings -> {
                             val localContext = LocalContext.current
                             BottomSheetContent {
@@ -638,7 +652,11 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                     onShowSupportedCryptocurrencies = { DialogHandler.showSupportedCryptocurrenciesDialog() },
                                     onShowAbout = { DialogHandler.showAboutDialog() },
                                     onShowStockRetrievalTimeIntervals = {
-                                        DialogHandler.showStockRetrievalTimeIntervalsDialog(StockRetrievalSettings(localContext))
+                                        DialogHandler.showStockRetrievalTimeIntervalsDialog(
+                                            StockRetrievalSettings(
+                                                localContext
+                                            )
+                                        )
                                     },
                                     onShowTodo = {
                                         val browserIntent = Intent(
@@ -650,20 +668,21 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                 )
                             }
                         }
+
                         else -> {}
                     }
                 }
             }
         }
-            }
-        }
+    }
+}
 
 private fun androidxNavKey.isBottomSheet(): Boolean =
     this is BottomSheetsHome ||
-    this is BottomSheetsHomeAllStocks ||
-    this is BottomSheetsHomeStock ||
-    this is BottomSheetsNotifications ||
-    this is BottomSheetsSettings
+        this is BottomSheetsHomeAllStocks ||
+        this is BottomSheetsHomeStock ||
+        this is BottomSheetsNotifications ||
+        this is BottomSheetsSettings
 
 private fun String.toNavKey(): NavKey {
     return when {
@@ -808,7 +827,12 @@ fun AddDialogs(
             AssetEventsDialog(
                 state = dialogViewState,
                 sharesHeldOnExDate = { assetId, dateInMillis ->
-                    homeViewModel.getSharesHeldOnExDate(localContext, dialogViewState.portfolioName, assetId, dateInMillis)
+                    homeViewModel.getSharesHeldOnExDate(
+                        localContext,
+                        dialogViewState.portfolioName,
+                        assetId,
+                        dateInMillis
+                    )
                 },
                 onDismiss = { dialogHandler.dismissDialog() },
                 onUpdate = { original, updated ->
@@ -1073,10 +1097,10 @@ private fun StockRetrievalTimeIntervalsDialog(
                         .padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                Text(
-                    text = stringResource(id = R.string.settings_dialog_time_intervals_title),
+                    Text(
+                        text = stringResource(id = R.string.settings_dialog_time_intervals_title),
                         style = MaterialTheme.typography.headlineSmall
-                )
+                    )
                     Text(
                         text = stringResource(R.string.settings_dialog_time_intervals_description),
                         style = MaterialTheme.typography.bodyMedium,
@@ -1228,18 +1252,24 @@ private fun TimeSettings(
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 Column {
                     Text(text = fromLabel, style = MaterialTheme.typography.labelMedium)
-                    Text(formatHalfHourSlot(selectedSlots.start.roundToInt()), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        formatHalfHourSlot(selectedSlots.start.roundToInt()),
+                        style = MaterialTheme.typography.titleMedium
+                    )
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(text = toLabel, style = MaterialTheme.typography.labelMedium)
-                    Text(formatHalfHourSlot(selectedSlots.endInclusive.roundToInt()), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        formatHalfHourSlot(selectedSlots.endInclusive.roundToInt()),
+                        style = MaterialTheme.typography.titleMedium
+                    )
                 }
             }
             RangeSlider(
@@ -1859,7 +1889,8 @@ internal fun StockOrderRow(
     val rateInSek = matchingCurrencyRates.lastOrNull()?.rateInSek ?: 1.0
     val stockEventDate = formatShortDate(stockOrder.dateInMillis, locale)
     if (showDeleteDialog.value) {
-        AlertDialog(onDismissRequest = { showDeleteDialog.value = false },
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog.value = false },
             title = {
                 Text(
                     text = stringResource(id = R.string.generic_dialog_title_are_you_sure),
@@ -1903,15 +1934,16 @@ internal fun StockOrderRow(
             })
     }
 
-    Row(modifier = modifier
-        .clickable {
-            if (!readOnly) {
-                showDeleteDialog.value = true
+    Row(
+        modifier = modifier
+            .clickable {
+                if (!readOnly) {
+                    showDeleteDialog.value = true
+                }
             }
-        }
-        .background(backgroundColor)
-        .padding(8.dp)
-        .fillMaxWidth(),
+            .background(backgroundColor)
+            .padding(8.dp)
+            .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -1939,9 +1971,7 @@ internal fun StockOrderRow(
         Spacer(modifier = Modifier.padding(4.dp))
         Text(
             modifier = Modifier.weight(TOTAL_COLUMN_WEIGHT),
-            text = nf.format(
-                stockOrder.getTotalCost(rateInSek)
-            ),
+            text = nf.format(stockOrder.getTotalCost(rateInSek)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
@@ -2012,7 +2042,7 @@ private fun NavigationItemIcon(item: NavigationItem, selected: Boolean) {
     val painter = when (item) {
         is NavigationItem.ImageVectorIcon -> rememberVectorPainter(item.iconImageVector)
     }
-    val selectedPainter =  item.selectedImageVector?.let { rememberVectorPainter(it) }
+    val selectedPainter = item.selectedImageVector?.let { rememberVectorPainter(it) }
 
     if (selectedPainter != null) {
         Crossfade(targetState = selected, label = "Navigation Crossfade") {

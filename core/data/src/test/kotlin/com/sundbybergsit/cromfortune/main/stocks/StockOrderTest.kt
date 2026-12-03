@@ -55,4 +55,25 @@ class StockOrderTest {
         assertEquals(0.0, acquisitionValue, 0.0001)
     }
 
+    @Test
+    fun `getTotalCost - for buy sell and dividend - returns positive total cost`() {
+        val buyTotal = StockOrder(
+            "Buy", currency.toString(), 0L, AssetCatalog.stocks[0].symbol,
+            100.0, 10.0, 2
+        ).getTotalCost(1.0)
+        assertEquals(210.0, buyTotal, 0.0001)
+
+        val sellTotal = StockOrder(
+            "Sell", currency.toString(), 0L, AssetCatalog.stocks[0].symbol,
+            100.0, 10.0, 2
+        ).getTotalCost(1.0)
+        assertEquals(210.0, sellTotal, 0.0001)
+
+        val dividendTotal = StockOrder(
+            "Dividend", currency.toString(), 0L, AssetCatalog.stocks[0].symbol,
+            10.0, 0.0, 2
+        ).getTotalCost(1.0)
+        assertEquals(20.0, dividendTotal, 0.0001)
+    }
+
 }

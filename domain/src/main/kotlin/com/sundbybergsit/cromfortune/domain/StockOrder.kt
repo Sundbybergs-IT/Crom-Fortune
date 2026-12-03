@@ -49,11 +49,7 @@ data class StockOrder(
     }
 
     fun getTotalCost(rateInSek: Double): Double {
-        return if (orderAction == "Buy") {
-            quantity.toDouble() * pricePerStock + (commissionFee / rateInSek)
-        } else {
-            -quantity.toDouble() * pricePerStock + (commissionFee / rateInSek)
-        }
+        return quantity.toDouble() * pricePerStock + (commissionFee / rateInSek)
     }
 
     fun toStockEvent(): StockEvent {
