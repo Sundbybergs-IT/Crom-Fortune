@@ -272,4 +272,61 @@ class AvanzaCsvImporterTest {
         assertEquals(2, transactions.size)
     }
 
+    @Test
+    fun `import - when avanza csv with Embracer transactions - parses correctly`() {
+        val csvContent = """
+            Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
+            2023-05-24;5011017;Köp;Embracer Group B;50;24;-1203;SEK;3;;SEK;SE0016828511;
+        """.trimIndent()
+
+        val importer = AvanzaCsvImporter()
+        val result = importer.import(ByteArrayInputStream(csvContent.toByteArray()))
+        val transactions = result.transactions
+
+        assertEquals(1, transactions.size)
+        val tx = transactions[0]
+        assertEquals("EMBRAC-B.ST", tx.symbol)
+        assertEquals(TransactionAction.BUY, tx.action)
+        assertEquals(BigDecimal("50"), tx.quantity)
+        assertTrue(BigDecimal("24").compareTo(tx.unitPrice) == 0)
+    }
+
+    @Test
+    fun `import - when avanza csv with Asmodee transactions - parses correctly`() {
+        val csvContent = """
+            Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
+            2026-06-01;5011017;Köp;Asmodee Group B;10;50;-500;SEK;2;;SEK;;
+        """.trimIndent()
+
+        val importer = AvanzaCsvImporter()
+        val result = importer.import(ByteArrayInputStream(csvContent.toByteArray()))
+        val transactions = result.transactions
+
+        assertEquals(1, transactions.size)
+        val tx = transactions[0]
+        assertEquals("ASMDEE-B.ST", tx.symbol)
+        assertEquals(TransactionAction.BUY, tx.action)
+        assertEquals(BigDecimal("10"), tx.quantity)
+        assertTrue(BigDecimal("50").compareTo(tx.unitPrice) == 0)
+    }
+
+    @Test
+    fun `import - when avanza csv with Coffee Stain transactions - parses correctly`() {
+        val csvContent = """
+            Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
+            2026-06-01;5011017;Köp;Coffee Stain Holding B;20;100;-2000;SEK;5;;SEK;;
+        """.trimIndent()
+
+        val importer = AvanzaCsvImporter()
+        val result = importer.import(ByteArrayInputStream(csvContent.toByteArray()))
+        val transactions = result.transactions
+
+        assertEquals(1, transactions.size)
+        val tx = transactions[0]
+        assertEquals("COFFEE-B.ST", tx.symbol)
+        assertEquals(TransactionAction.BUY, tx.action)
+        assertEquals(BigDecimal("20"), tx.quantity)
+        assertTrue(BigDecimal("100").compareTo(tx.unitPrice) == 0)
+    }
+
 }
