@@ -35,6 +35,24 @@ fun StockOrderAggregate.applyStockOrderForRecommendedEvent(
                 rateInSek = rateInSek,
                 commissionFeeSek = stockOrder.commissionFee
             )
+            if (stockOrder.pricePerStock == 0.0) {
+                val cromQty = getExactQuantity()
+                if (cromQty.signum() > 0) {
+                    cromCashWallet.sell(
+                        quantity = cromQty,
+                        pricePerStock = 0.0,
+                        rateInSek = rateInSek,
+                        commissionFeeSek = 0.0
+                    )
+                    val cromBankruptcyOrder = stockOrder.copy(
+                        quantity = cromQty,
+                        pricePerStock = 0.0,
+                        commissionFee = 0.0
+                    )
+                    return StockEvent(cromBankruptcyOrder, null, eventToConsider.dateInMillis)
+                }
+                return null
+            }
         }
         "Dividend" -> {
             userSimulatedCashWallet.dividend(

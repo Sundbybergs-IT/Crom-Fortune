@@ -16,7 +16,7 @@ plugins {
     alias(libs.plugins.sonarqube)
 }
 
-val baseVersionName = "1.0.8"
+val baseVersionName = "1.0.9"
 
 allprojects {
 

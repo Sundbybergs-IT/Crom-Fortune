@@ -219,5 +219,35 @@ class StockOrderAggregateExtensionsKtTest {
         assertEquals(0, BigDecimal.ZERO.compareTo(cromWallet.creditSek))
     }
 
+    @Test
+    fun `applyStockOrderForRecommendedEvent with Sell at zero price when Crom owns shares returns bankruptcy Sell event`() {
+        val aggregate = aggregateWithOneShare()
+        val ticker = AssetCatalog.stocks[0].symbol
+        val bankruptcyEvent = StockOrder(
+            "Sell",
+            "SEK",
+            200L,
+            ticker,
+            0.0,
+            0.0,
+            10
+        ).toStockEvent()
+        val userWallet = SimulatedCashWallet()
+        val cromWallet = SimulatedCashWallet()
+
+        val result = aggregate.applyStockOrderForRecommendedEvent(
+            eventToConsider = bankruptcyEvent,
+            existingEvents = aggregate.events,
+            recommendationAlgorithm = AlwaysBuyAlgorithm(),
+            cromCashWallet = cromWallet,
+            userSimulatedCashWallet = userWallet
+        )
+
+        assertNotNull(result)
+        assertEquals("Sell", result.stockOrder?.orderAction)
+        assertEquals(0, BigDecimal.ONE.compareTo(result.stockOrder?.quantity))
+        assertEquals(0.0, result.stockOrder?.pricePerStock ?: -1.0, 0.0001)
+    }
+
 }
 
