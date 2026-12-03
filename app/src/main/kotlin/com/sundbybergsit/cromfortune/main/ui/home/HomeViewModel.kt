@@ -131,11 +131,14 @@ class HomeViewModel(
             } else if (stockEvent.stockOrder != null) {
                 val stockOrder = stockEvent.stockOrder!!
                 if (stockOrder.orderAction == "Dividend") {
-                    cromSortedStockEvents.add(stockEvent)
-                    stockOrderAggregate.aggregate(stockEvent)
-                    if (stockOrderAggregate.getExactQuantity().signum() > 0) {
+                    val cromQty = stockOrderAggregate.getExactQuantity()
+                    if (cromQty.signum() > 0) {
+                        val cromDividendOrder = stockOrder.copy(quantity = cromQty)
+                        val cromDividendEvent = StockEvent(cromDividendOrder, null, stockEvent.dateInMillis)
+                        cromSortedStockEvents.add(cromDividendEvent)
+                        stockOrderAggregate.aggregate(cromDividendEvent)
                         cromCashWallet.dividend(
-                            quantity = stockOrderAggregate.getExactQuantity(),
+                            quantity = cromQty,
                             pricePerStock = stockOrder.pricePerStock,
                             rateInSek = stockOrderAggregate.rateInSek,
                             commissionFeeSek = stockOrder.commissionFee

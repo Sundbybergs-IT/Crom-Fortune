@@ -190,5 +190,34 @@ class StockOrderAggregateExtensionsKtTest {
         assertEquals(0, BigDecimal("5.0").compareTo(cromWallet.creditSek))
     }
 
+    @Test
+    fun `applyStockOrderForRecommendedEvent with Dividend when Crom owns zero shares returns null and does not credit Crom wallet`() {
+        val aggregate = StockOrderAggregate(1.0, "Test", AssetCatalog.stocks[0].symbol, Currency.getInstance("SEK"))
+        val ticker = AssetCatalog.stocks[0].symbol
+        val dividendEvent = StockOrder(
+            "Dividend",
+            "SEK",
+            100L,
+            ticker,
+            5.0,
+            0.0,
+            1
+        ).toStockEvent()
+        val userWallet = SimulatedCashWallet()
+        val cromWallet = SimulatedCashWallet()
+
+        val result = aggregate.applyStockOrderForRecommendedEvent(
+            eventToConsider = dividendEvent,
+            existingEvents = aggregate.events,
+            recommendationAlgorithm = AlwaysBuyAlgorithm(),
+            cromCashWallet = cromWallet,
+            userSimulatedCashWallet = userWallet
+        )
+
+        assertNull(result)
+        assertEquals(0, BigDecimal("5.0").compareTo(userWallet.creditSek))
+        assertEquals(0, BigDecimal.ZERO.compareTo(cromWallet.creditSek))
+    }
+
 }
 
