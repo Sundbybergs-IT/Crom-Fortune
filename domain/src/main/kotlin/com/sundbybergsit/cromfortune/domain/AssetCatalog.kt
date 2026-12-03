@@ -11,6 +11,8 @@ object AssetCatalog {
         stock("AIR.PA", "Airbus SE", "EUR"),
         stock("ASAB.ST", "Advanced Soltech Sweden AB (publ)", "SEK", AssetStatus.DELISTED),
         stock("ASSA-B.ST", "ASSA ABLOY AB (publ)", "SEK"),
+        stock("ASMDEE-B.ST", "Asmodee Group AB (publ)", "SEK"),
+        stock("COFFEE-B.ST", "Coffee Stain Holding AB (publ)", "SEK"),
         stock("AZELIO.ST", "Azelio AB (publ)", "SEK", AssetStatus.DELISTED),
         stock("BRK-B", "Berkshire Hathaway Inc. Class B", "USD"),
         stock("CRNO-B.ST", "Cereno Scientific AB (publ)", "SEK"),
