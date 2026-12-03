@@ -276,6 +276,7 @@ class MontroseCsvImporter {
                 "FR0000121014" -> "MC.PA"
                 "SE0012229920" -> "FERRO.ST"
                 "SE0005392537" -> "SOLT.ST"
+                "SE0016828511", "SE0013121589" -> "EMBRAC-B.ST"
                 else -> null
             }
             if (symbolByIsin != null) {
@@ -286,6 +287,8 @@ class MontroseCsvImporter {
 
         val symbol = when (val normalizedTicker = tickerStr.trim().uppercase()) {
             "ASSA B" -> "ASSA-B.ST"
+            "ASMDEE B" -> "ASMDEE-B.ST"
+            "COFFEE B" -> "COFFEE-B.ST"
             "SALT B" -> "SALT-B.ST"
             "INVE B" -> "INVE-B.ST"
             "CRNO B" -> "CRNO-B.ST"
@@ -307,6 +310,7 @@ class MontroseCsvImporter {
             "SAS" -> "SAS.ST"
             "SBB B" -> "SBB-B.ST"
             "SHB A" -> "SHB-A.ST"
+            "EMBRAC B", "EMBRACER GROUP B" -> "EMBRAC-B.ST"
             else -> normalizedTicker
         }
 
@@ -331,11 +335,14 @@ class MontroseCsvImporter {
             normalizedQuery == "air canada inc." -> "AC.TO"
             normalizedQuery == "airbus" -> "AIR.PA"
             normalizedQuery == "assa abloy" || normalizedQuery == "assa abloy b" -> "ASSA-B.ST"
+            normalizedQuery == "asmodee" || normalizedQuery == "asmodee group" || normalizedQuery == "asmodee group b" -> "ASMDEE-B.ST"
+            normalizedQuery == "coffee stain" || normalizedQuery == "coffee stain holding" || normalizedQuery == "coffee stain holding b" -> "COFFEE-B.ST"
             normalizedQuery == "azelio" || normalizedQuery == "azelio ab" -> "AZELIO.ST"
             normalizedQuery == "cereno scientific" || normalizedQuery == "cereno scientific b" -> "CRNO-B.ST"
             normalizedQuery == "cloudberry clean energy" -> "CLOUD.OL"
             normalizedQuery == "coinbase" -> "COIN"
             normalizedQuery == "deutsche lufthansa ag" -> "LHA.F"
+            normalizedQuery == "embracer" || normalizedQuery == "embracer group" || normalizedQuery == "embracer group b" -> "EMBRAC-B.ST"
             normalizedQuery == "eolus b" -> "EOLU-B.ST"
             normalizedQuery == "ferroamp" -> "FERRO.ST"
             normalizedQuery == "goodbye kansas group" -> "GBK.ST"

@@ -389,6 +389,7 @@ class AvanzaCsvImporter {
                 "FR0000121014" -> "MC.PA"
                 "SE0012229920" -> "FERRO.ST"
                 "SE0005392537" -> "SOLT.ST"
+                "SE0016828511", "SE0013121589" -> "EMBRAC-B.ST"
                 else -> null
             }
             if (symbolByIsin != null) {
@@ -407,11 +408,14 @@ class AvanzaCsvImporter {
             normalizedQuery == "air canada inc." -> "AC.TO"
             normalizedQuery == "airbus" -> "AIR.PA"
             normalizedQuery == "assa abloy" || normalizedQuery == "assa abloy b" -> "ASSA-B.ST"
+            normalizedQuery == "asmodee" || normalizedQuery == "asmodee group" || normalizedQuery == "asmodee group b" -> "ASMDEE-B.ST"
+            normalizedQuery == "coffee stain" || normalizedQuery == "coffee stain holding" || normalizedQuery == "coffee stain holding b" -> "COFFEE-B.ST"
             normalizedQuery == "azelio" || normalizedQuery == "azelio ab" -> "AZELIO.ST"
             normalizedQuery == "cereno scientific" || normalizedQuery == "cereno scientific b" -> "CRNO-B.ST"
             normalizedQuery == "cloudberry clean energy" -> "CLOUD.OL"
             normalizedQuery == "coinbase" -> "COIN"
             normalizedQuery == "deutsche lufthansa ag" -> "LHA.F"
+            normalizedQuery == "embracer" || normalizedQuery == "embracer group" || normalizedQuery == "embracer group b" -> "EMBRAC-B.ST"
             normalizedQuery == "eolus b" -> "EOLU-B.ST"
             normalizedQuery == "ferroamp" -> "FERRO.ST"
             normalizedQuery == "goodbye kansas group" -> "GBK.ST"
