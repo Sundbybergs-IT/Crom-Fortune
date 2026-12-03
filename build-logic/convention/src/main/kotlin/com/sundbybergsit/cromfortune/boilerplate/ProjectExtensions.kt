@@ -20,7 +20,8 @@ val Project.libraries
 
 internal fun Project.configureKotlinAndroidApp(appExtension: ApplicationExtension) {
     appExtension.apply {
-        compileSdk = libraries.findVersion("compileSdk").get().toString().toInt()
+        compileSdk = 37
+        compileSdkExtension = 2
 
         defaultConfig {
             minSdk = libraries.findVersion("minSdk").get().toString().toInt()
@@ -52,7 +53,8 @@ internal fun Project.configureKotlinAndroidApp(appExtension: ApplicationExtensio
 
 internal fun Project.configureKotlinAndroidLibrary(libraryExtension: LibraryExtension) {
     libraryExtension.apply {
-        compileSdk = libraries.findVersion("compileSdk").get().toString().toInt()
+        compileSdk = 37
+        compileSdkExtension = 2
 
         defaultConfig {
             minSdk = libraries.findVersion("minSdk").get().toString().toInt()
