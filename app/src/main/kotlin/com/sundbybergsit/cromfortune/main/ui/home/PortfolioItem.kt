@@ -38,7 +38,10 @@ data class PortfolioItem(
             profitCalculator = holding::profit
         )
 
-        fun fromStockCompatibility(aggregate: StockOrderAggregate) = PortfolioItem(
+        fun fromStockCompatibility(
+            aggregate: StockOrderAggregate,
+            replayedStockEvents: List<StockEvent>
+        ) = PortfolioItem(
             assetId = "stock:${aggregate.stockSymbol}",
             assetType = AssetType.STOCK,
             symbol = aggregate.stockSymbol,
@@ -47,7 +50,7 @@ data class PortfolioItem(
             quantity = aggregate.getExactQuantity(),
             acquisitionValue = aggregate.getAcquisitionValue().toBigDecimal(),
             realizedProfit = aggregate.getRealizedProfit().toBigDecimal(),
-            legacyStockEvents = aggregate.events,
+            legacyStockEvents = replayedStockEvents.toList(),
             profitCalculator = { price -> aggregate.getProfit(price.toDouble()).toBigDecimal() }
         )
     }

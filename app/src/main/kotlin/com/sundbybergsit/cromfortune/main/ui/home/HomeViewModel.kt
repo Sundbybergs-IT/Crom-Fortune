@@ -81,13 +81,13 @@ class HomeViewModel(
         _portfoliosStateFlow.value = portfolioViewStates
     }
 
-    private fun getCalculatedStockOrderAggregate(
+    private fun replayCromStock(
         stockEvents: List<StockEvent>,
         notifications: List<NotificationMessage>,
         recommendationAlgorithm: RecommendationAlgorithm,
         cromCashWallet: SimulatedCashWallet,
         userSimulatedCashWallet: SimulatedCashWallet,
-    ): StockOrderAggregate {
+    ): PortfolioItem {
         val decisionMoments = (
             stockEvents.map { event -> CromDecisionMoment(event.dateInMillis, stockEvent = event) } +
                 notifications.map { notification ->
@@ -163,7 +163,7 @@ class HomeViewModel(
                 stockOrderAggregate.aggregate(stockEvent)
             }
         }
-        return stockOrderAggregate!!
+        return PortfolioItem.fromStockCompatibility(checkNotNull(stockOrderAggregate), cromSortedStockEvents)
     }
 
     fun selectPortfolio(portfolioName: String) {
@@ -195,12 +195,12 @@ class HomeViewModel(
                     notification.portfolioName == PortfolioRepository.DEFAULT_PORTFOLIO_NAME &&
                         notification.stockSymbol != null && notification.pricePerStock != null
                 }
-                val allCromStocks = stocks(
+                val allCromStocks = cromStocks(
                     context = context,
                     portfolioName = PortfolioRepository.DEFAULT_PORTFOLIO_NAME,
                     includeAsset = { order -> recommendationAlgorithm.supports(order.assetType) },
-                    lambda = { stockEvents ->
-                        getCalculatedStockOrderAggregate(
+                    replay = { stockEvents ->
+                        replayCromStock(
                             stockEvents = stockEvents,
                             notifications = cromNotifications.filter { notification ->
                                 notification.stockSymbol == stockEvents.firstNotNullOfOrNull { it.stockOrder }?.name
@@ -209,7 +209,7 @@ class HomeViewModel(
                             cromCashWallet = cromCashWallet,
                             userSimulatedCashWallet = userSimulatedCashWallet
                         )
-                    }).map(PortfolioItem::fromStockCompatibility) + cromCryptoFirstPurchases(context)
+                    }) + cromCryptoFirstPurchases(context)
 
                 val visibleCromStocks = allCromStocks.filter { item -> showAll || item.quantity.signum() != 0 }
 
@@ -289,20 +289,19 @@ class HomeViewModel(
         refresh(context)
     }
 
-    fun stocks(
+    private fun cromStocks(
         context: Context,
         portfolioName: String,
-        includeAsset: (StockOrder) -> Boolean = { true },
-        lambda: (List<StockEvent>) -> StockOrderAggregate
-    ):
-        List<StockOrderAggregate> {
+        includeAsset: (StockOrder) -> Boolean,
+        replay: (List<StockEvent>) -> PortfolioItem
+    ): List<PortfolioItem> {
         val stockEventApi: StockEventApi = StockEventRepository(
             context = context,
             portfolioName = portfolioName,
             stockOrderApi = stockOrderRepositoryFactory(context, portfolioName),
             stockSplitApi = stockSplitRepositoryFactory(context, portfolioName)
         )
-        val stockOrderAggregates: MutableList<StockOrderAggregate> = mutableListOf()
+        val items: MutableList<PortfolioItem> = mutableListOf()
         for (stockSymbol in stockEventApi.listOfStockNames().sorted()) {
             val stockEvents: List<StockEvent> = stockEventApi.list(stockSymbol)
             if (stockEvents.isEmpty()) {
@@ -314,15 +313,15 @@ class HomeViewModel(
                 if (firstOrder != null && !includeAsset(firstOrder)) {
                     continue
                 }
-                val stockAggregate = lambda(sortedStockOrders)
-                if (!showAll && stockAggregate.getExactQuantity().signum() == 0) {
+                val item = replay(sortedStockOrders)
+                if (!showAll && item.quantity.signum() == 0) {
                     Log.i(TAG, "Hiding this stock because of the filter option.")
                 } else {
-                    stockOrderAggregates.add(stockAggregate)
+                    items.add(item)
                 }
             }
         }
-        return stockOrderAggregates.sortedBy { stockOrderAggregate -> stockOrderAggregate.displayName }
+        return items.sortedBy(PortfolioItem::displayName)
     }
 
     private fun assetHoldings(context: Context, portfolioName: String): List<PortfolioItem> {

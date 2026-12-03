@@ -16,6 +16,7 @@ import com.sundbybergsit.cromfortune.domain.AssetPrice
 import com.sundbybergsit.cromfortune.domain.AssetTransaction
 import com.sundbybergsit.cromfortune.domain.StockOrder
 import com.sundbybergsit.cromfortune.domain.StockPrice
+import com.sundbybergsit.cromfortune.domain.StockSplit
 import com.sundbybergsit.cromfortune.domain.TransactionAction
 import com.sundbybergsit.cromfortune.domain.notifications.NotificationMessage
 import com.sundbybergsit.cromfortune.main.CoroutineScopeTestRule
@@ -24,6 +25,7 @@ import com.sundbybergsit.cromfortune.main.Databases
 import com.sundbybergsit.cromfortune.main.PortfolioRepository
 import com.sundbybergsit.cromfortune.main.R
 import com.sundbybergsit.cromfortune.main.notifications.NotificationsRepositoryImpl
+import com.sundbybergsit.cromfortune.main.stocks.AvanzaCsvImporter
 import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
 import org.junit.Before
 import org.junit.Rule
@@ -263,6 +265,64 @@ class HomeComposablesKtTest {
         val item = cromItem(TESLA_SYMBOL)
         assertEquals(TESLA_SYMBOL, item.symbol)
         assertEquals(BigDecimal("25"), item.quantity)
+    }
+
+    @Test
+    fun `Crom history keeps reverse split instead of showing a sale`() {
+        configureCromPortfolio()
+        saveDefaultBuy(TESLA_SYMBOL)
+        val split = StockSplit(
+            reverse = true,
+            dateInMillis = EIGHT_DAYS_IN_MILLIS,
+            name = TESLA_SYMBOL,
+            quantity = 2
+        )
+
+        viewModel.save(context, split)
+
+        val item = cromItem(TESLA_SYMBOL)
+        assertEquals(0, item.quantity.compareTo(BigDecimal("25")))
+        assertEquals(listOf(null, split), item.legacyStockEvents.map { it.stockSplit })
+        assertEquals(listOf("Buy"), item.legacyStockEvents.mapNotNull { it.stockOrder?.orderAction })
+    }
+
+    @Test
+    fun `Crom history shows the Grace Therapeutics reverse split on the Avanza date`() {
+        configureCromPortfolio()
+        val csv = """
+            Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
+            2021-09-15;5011017;Sälj;Grace Therapeutics, Inc.;-200;2,18;3723;SEK;9;8,558899;USD;CA00430K8730;
+            2021-09-14;5011017;Sälj;Grace Therapeutics, Inc.;-75;2,2;1407;SEK;9;8,58259;USD;CA00430K8730;
+            2021-08-30;5011017;Split inlägg värdepapper;Grace Therapeutics, Inc.;375;41,794912;;;;;SEK;CA00430K8730;
+            2021-08-30;5011017;Split uttag värdepapper;Grace Therapeutics, Inc.;-3000;5,224364;;;;;SEK;CA00430K4028;
+            2021-04-16;5011017;Köp;Grace Therapeutics, Inc.;500;0,41;-1742;SEK;8;8,457441;USD;CA00430K4028;
+            2021-04-12;5011017;Köp;Grace Therapeutics, Inc.;500;0,51;-2185;SEK;9;8,599746;USD;CA00430K4028;
+            2021-04-01;5011017;Köp;Grace Therapeutics, Inc.;250;0,6;-1321;SEK;9;8,744412;USD;CA00430K4028;
+            2021-03-04;5011017;Köp;Grace Therapeutics, Inc.;750;0,57;-3650;SEK;9;8,518844;USD;CA00430K4028;
+            2021-02-16;5011017;Sälj;Grace Therapeutics, Inc.;-500;1,09;4497;SEK;11;8,270821;USD;CA00430K4028;
+            2021-02-08;5011017;Sälj;Grace Therapeutics, Inc.;-500;0,89;3724;SEK;9;8,367678;USD;CA00430K4028;
+            2021-01-27;5011017;Köp;Grace Therapeutics, Inc.;600;0,68;-3415;SEK;9;8,383958;USD;CA00430K4028;
+            2021-01-25;5011017;Köp;Grace Therapeutics, Inc.;400;0,79;-2632;SEK;9;8,303958;USD;CA00430K4028;
+            2021-01-21;5011017;Köp;Grace Therapeutics, Inc.;1000;0,9;-7504;SEK;19;8,293683;USD;CA00430K4028;
+        """.trimIndent()
+        val imported = AvanzaCsvImporter().import(csv.byteInputStream())
+        assertTrue(imported.errors.isEmpty())
+        val split = imported.splits.single()
+        assertEquals("GRCE", split.name)
+        assertTrue(split.reverse)
+        assertEquals(8, split.quantity)
+
+        val portfolio = PortfolioRepository.DEFAULT_PORTFOLIO_NAME
+        val (beforeSplit, afterSplit) = imported.transactions.partition { it.dateInMillis < split.dateInMillis }
+        beforeSplit.sortedBy { it.dateInMillis }.forEach { viewModel.save(context, portfolio, it) }
+        val quantityBefore = cromItem("GRCE").quantity
+        assertTrue(quantityBefore >= BigDecimal(8))
+        viewModel.save(context, split)
+        assertEquals(0, cromItem("GRCE").quantity.compareTo(quantityBefore.divideToIntegralValue(BigDecimal(8))))
+        afterSplit.sortedBy { it.dateInMillis }.forEach { viewModel.save(context, portfolio, it) }
+
+        val eventsOnSplitDate = cromItem("GRCE").legacyStockEvents.filter { it.dateInMillis == split.dateInMillis }
+        assertEquals(listOf(split.toStockEvent()), eventsOnSplitDate)
     }
 
     @Test

@@ -69,6 +69,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -177,7 +178,6 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
     val context = LocalContext.current
     val appUpdateManager = remember { AppUpdateManagerFactory.create(context) }
     val scope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val homeBackStack = rememberNavBackStack(Home)
     val dashboardBackStack = rememberNavBackStack(Dashboard)
@@ -1272,18 +1272,19 @@ private fun TimeSettings(
                     )
                 }
             }
-            RangeSlider(
-                value = selectedSlots,
-                onValueChange = { proposed ->
-                    val start = proposed.start.roundToInt().coerceIn(0, 47)
-                    val end = proposed.endInclusive.roundToInt().coerceIn(1, 48)
-                    if (start < end) {
-                        selectedSlots = start.toFloat()..end.toFloat()
-                        applySlots(selectedSlots)
-                    }
-                },
-                valueRange = 0f..48f,
-                steps = 47
+            RangeSlider(state = rememberRangeSliderState(
+                startValue = selectedSlots.start,
+                endValue = selectedSlots.endInclusive,
+                steps = 47,
+                trackRange = 0f..48f,
+            ), onValueChange = { proposed ->
+                                val start = proposed.start.roundToInt().coerceIn(0, 47)
+                                val end = proposed.endInclusive.roundToInt().coerceIn(1, 48)
+                                if (start < end) {
+                                    selectedSlots = start.toFloat()..end.toFloat()
+                                    applySlots(selectedSlots)
+                                }
+                            },
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("00:00", style = MaterialTheme.typography.labelSmall)
@@ -1382,12 +1383,14 @@ private fun StockEventsDialog(
         return
     }
     val stockEvents = state.stockEvents
-    val opinionatedEvents: List<OpinionatedStockOrderWrapper> = getOpinionatedStockOrders(
-        stockEvents,
-        CromFortuneV1RecommendationAlgorithm()
-    )
     val stockOrderEvents = stockEvents.mapNotNull { it.stockOrder }
-    if (stockOrderEvents.size != opinionatedEvents.size) {
+    val isCromPortfolio = state.portfolioName == PortfolioRepository.CROM_PORTFOLIO_NAME
+    val opinionatedEvents = if (isCromPortfolio || stockOrderEvents.isEmpty()) {
+        emptyList()
+    } else {
+        getOpinionatedStockOrders(stockEvents, CromFortuneV1RecommendationAlgorithm())
+    }
+    if (!isCromPortfolio && stockOrderEvents.size != opinionatedEvents.size) {
         Log.e(
             "StockEventsDialog",
             "Mismatch between stock orders (${stockOrderEvents.size}) and opinionated events (${opinionatedEvents.size})"
@@ -1410,7 +1413,7 @@ private fun StockEventsDialog(
                     if (stockOrder != null) {
                         val orderIndex = stockOrderEvents.indexOf(stockOrder)
                         val opinionatedStockOrder = opinionatedEvents.getOrNull(orderIndex)
-                        if (opinionatedStockOrder != null) {
+                        if (isCromPortfolio || opinionatedStockOrder != null) {
                             StockOrderRow(
                                 stockOrder = stockOrder,
                                 opinionatedStockOrder = opinionatedStockOrder,
@@ -1567,7 +1570,7 @@ private fun AssetEventsDialog(
         return
     }
     val transactions = state.events.mapNotNull(AssetEvent::transaction)
-    val opinionatedTransactions = if (transactions.isEmpty()) {
+    val opinionatedTransactions = if (state.portfolioName == PortfolioRepository.CROM_PORTFOLIO_NAME || transactions.isEmpty()) {
         emptyMap()
     } else {
         val stockEvents = transactions.map { transaction ->
@@ -1854,7 +1857,7 @@ private fun getOpinionatedStockOrders(
 internal fun StockOrderRow(
     modifier: Modifier = Modifier,
     stockOrder: StockOrder,
-    opinionatedStockOrder: OpinionatedStockOrderWrapper,
+    opinionatedStockOrder: OpinionatedStockOrderWrapper?,
     showDeleteDialog: MutableState<Boolean> = remember { mutableStateOf(false) },
     currencyRateApi: CurrencyRateApi = CurrencyRateRepository,
     readOnly: Boolean
@@ -1866,7 +1869,7 @@ internal fun StockOrderRow(
     } else {
         nf.maximumFractionDigits = 2
     }
-    nf.currency = Currency.getInstance(opinionatedStockOrder.stockOrder.currency)
+    nf.currency = Currency.getInstance(stockOrder.currency)
     val backgroundColor = colorResource(
         id = when (stockOrder.orderAction) {
             "Buy" -> android.R.color.holo_green_light
@@ -1980,7 +1983,7 @@ internal fun StockOrderRow(
             modifier = Modifier.width(STATUS_COLUMN_WIDTH),
             contentAlignment = Alignment.Center,
         ) {
-            if (stockOrder.orderAction != "Dividend") {
+            if (opinionatedStockOrder != null && stockOrder.orderAction != "Dividend") {
                 Icon(
                     imageVector = (if (opinionatedStockOrder.isApprovedByAlgorithm()) {
                         Icons.Outlined.SentimentSatisfied
