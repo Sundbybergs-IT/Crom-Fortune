@@ -329,4 +329,23 @@ class AvanzaCsvImporterTest {
         assertTrue(BigDecimal("100").compareTo(tx.unitPrice) == 0)
     }
 
+    @Test
+    fun `import - when avanza csv with Embracer split transactions - parses correctly`() {
+        val csvContent = """
+            Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
+            2021-09-28;5011017;Split värdepapper;Embracer Group B;56;92,139285;;;;;SEK;SE0016828511;
+            2021-09-28;5011017;Split värdepapper;Embracer Group B;-28;184,278571;;;;;SEK;SE0013121589;
+        """.trimIndent()
+
+        val importer = AvanzaCsvImporter()
+        val result = importer.import(ByteArrayInputStream(csvContent.toByteArray()))
+        val splits = result.splits
+
+        assertEquals(1, splits.size)
+        val split1 = splits[0]
+        assertFalse(split1.reverse)
+        assertEquals("EMBRAC-B.ST", split1.name)
+        assertEquals(2, split1.quantity)
+    }
+
 }

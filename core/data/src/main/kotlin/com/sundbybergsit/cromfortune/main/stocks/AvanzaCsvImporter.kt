@@ -271,7 +271,7 @@ class AvanzaCsvImporter {
                     val factorDecimal = if (reverse) {
                         negativeSum.divide(positiveSum, 0, RoundingMode.HALF_UP)
                     } else {
-                        (positiveSum + negativeSum).divide(negativeSum, 0, RoundingMode.HALF_UP)
+                        positiveSum.divide(negativeSum, 0, RoundingMode.HALF_UP)
                     }
                     val factorInt = factorDecimal.toInt().coerceAtLeast(StockSplit.MIN_QUANTITY)
 
