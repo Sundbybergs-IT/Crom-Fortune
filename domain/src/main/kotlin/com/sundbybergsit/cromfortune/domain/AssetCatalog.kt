@@ -9,6 +9,7 @@ object AssetCatalog {
         stock("ACST", "Acasti Pharma Inc.", "USD", AssetStatus.DELISTED),
         stock("ANOT.ST", "Anoto Group AB (publ)", "SEK", AssetStatus.DELISTED),
         stock("AIR.PA", "Airbus SE", "EUR"),
+        stock("ALLEI.ST", "Alleima AB (publ)", "SEK"),
         stock("ASAB.ST", "Advanced Soltech Sweden AB (publ)", "SEK", AssetStatus.DELISTED),
         stock("ASSA-B.ST", "ASSA ABLOY AB (publ)", "SEK"),
         stock("ASMDEE-B.ST", "Asmodee Group AB (publ)", "SEK"),
