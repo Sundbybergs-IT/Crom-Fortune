@@ -165,10 +165,11 @@ class AvanzaCsvImporter {
                 continue
             }
 
+            val isSecuritiesDistribution = typeStr == "Utdelning värdepapper"
             val action = when {
-                typeStr == "Köp" -> TransactionAction.BUY
+                typeStr == "Köp" || (isSecuritiesDistribution && rawQuantity > BigDecimal.ZERO) -> TransactionAction.BUY
                 typeStr in setOf("Sälj", "Rensning av värdepapper") -> TransactionAction.SELL
-                typeStr in setOf("Utdelning", "Utdelning värdepapper") -> TransactionAction.DIVIDEND
+                typeStr == "Utdelning" -> TransactionAction.DIVIDEND
                 typeStr == "Byte värdepapper" && rawQuantity > BigDecimal.ZERO -> TransactionAction.BUY
                 else -> continue
             }
@@ -217,7 +218,9 @@ class AvanzaCsvImporter {
             }
 
             val kursStr = columns[kursIndex].replace(',', '.')
-            val unitPrice = if (kursStr.isBlank()) {
+            val unitPrice = if (isSecuritiesDistribution) {
+                BigDecimal.ZERO
+            } else if (kursStr.isBlank()) {
                 if (typeStr == "Byte värdepapper" && rawQuantity > BigDecimal.ZERO) {
                     btaAvgPrice[matchedAsset.symbol] ?: BigDecimal.ZERO
                 } else if (action == TransactionAction.BUY && rawQuantity > BigDecimal.ZERO) {
@@ -379,6 +382,7 @@ class AvanzaCsvImporter {
         if (isinStr.isNotBlank()) {
             val symbolByIsin = when (isinStr.trim().uppercase()) {
                 "SE0005308541" -> "SALT-B.ST"
+                "SE0017615644" -> "ALLEI.ST"
                 "US4581401001" -> "INTC"
                 "SE0015811963" -> "INVE-B.ST"
                 "SE0008241558" -> "CRNO-B.ST"

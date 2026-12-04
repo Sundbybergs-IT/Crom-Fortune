@@ -311,6 +311,51 @@ class AvanzaCsvImporterTest {
     }
 
     @Test
+    fun `import - when Avanza distributes shares - records a zero price buy`() {
+        val csvContent = """
+            Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
+            2025-02-04;Aktier (Högrisk);Utdelning värdepapper;Asmodee;7;;;;;;;SE0023615638;
+            2025-02-03;Aktier (Högrisk);Köp;Asmodee;2;50;-100;SEK;;;SEK;SE0023615638;
+        """.trimIndent()
+
+        val result = AvanzaCsvImporter().import(ByteArrayInputStream(csvContent.toByteArray()))
+
+        assertTrue(result.errors.isEmpty())
+        assertEquals(2, result.transactions.size)
+        val distribution = result.transactions.maxBy { it.dateInMillis }
+        assertEquals("ASMDEE-B.ST", distribution.symbol)
+        assertEquals(TransactionAction.BUY, distribution.action)
+        assertEquals(BigDecimal("7"), distribution.quantity)
+        assertEquals(0, distribution.unitPrice.signum())
+        assertEquals(0, distribution.commissionFee.signum())
+    }
+
+    @Test
+    fun `import - when Alleima shares are distributed and sold - imports both transactions`() {
+        val csvContent = """
+            Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
+            2022-09-01;5011017;Sälj;Alleima;-5;41;204;SEK;1;;SEK;SE0017615644;-31,092
+            2022-08-26;5011017;Utdelning värdepapper;Alleima;5;;;;;;;SE0017615644;
+        """.trimIndent()
+
+        val result = AvanzaCsvImporter().import(ByteArrayInputStream(csvContent.toByteArray()))
+
+        assertTrue(result.errors.isEmpty())
+        assertEquals(2, result.transactions.size)
+        val (buy, sell) = result.transactions.sortedBy { it.dateInMillis }
+        assertEquals("ALLEI.ST", buy.symbol)
+        assertEquals("ALLEI.ST", sell.symbol)
+        assertEquals(TransactionAction.BUY, buy.action)
+        assertEquals(TransactionAction.SELL, sell.action)
+        assertEquals(BigDecimal("5"), buy.quantity)
+        assertEquals(BigDecimal("5"), sell.quantity)
+        assertEquals(0, buy.unitPrice.signum())
+        assertEquals(0, buy.commissionFee.signum())
+        assertEquals(0, BigDecimal("41").compareTo(sell.unitPrice))
+        assertEquals(0, BigDecimal.ONE.compareTo(sell.commissionFee))
+    }
+
+    @Test
     fun `import - when avanza csv with Coffee Stain transactions - parses correctly`() {
         val csvContent = """
             Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
