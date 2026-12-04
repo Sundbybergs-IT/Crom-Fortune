@@ -20,6 +20,8 @@ data class NotificationEntity(
     val stockSymbol: String?,
     val currencyCode: String?,
     val pricePerStock: Double?,
+    val quantity: Int?,
+    val commissionFee: Double?,
     val orderAction: String?
 ) {
     fun toDomain(): com.sundbybergsit.cromfortune.domain.notifications.NotificationMessage =
@@ -30,6 +32,8 @@ data class NotificationEntity(
             stockSymbol = stockSymbol,
             currencyCode = currencyCode,
             pricePerStock = pricePerStock,
+            quantity = quantity,
+            commissionFee = commissionFee,
             orderAction = orderAction
         )
 
@@ -42,6 +46,8 @@ data class NotificationEntity(
                 stockSymbol = notification.stockSymbol,
                 currencyCode = notification.currencyCode,
                 pricePerStock = notification.pricePerStock,
+                quantity = notification.quantity,
+                commissionFee = notification.commissionFee,
                 orderAction = notification.orderAction
             )
     }

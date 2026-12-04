@@ -86,6 +86,9 @@ internal fun buildAssetTransaction(
 fun RegisterAssetTransactionDialog(
     action: TransactionAction,
     initialAssetId: String? = null,
+    initialQuantity: Int? = null,
+    initialUnitPrice: Double? = null,
+    initialCommissionFee: Double? = null,
     transactionToEdit: AssetTransaction? = null,
     sharesHeldOnExDate: ((assetId: String, dateInMillis: Long) -> BigDecimal)? = null,
     onDismiss: () -> Unit,
@@ -101,11 +104,11 @@ fun RegisterAssetTransactionDialog(
         mutableStateOf(initialAsset ?: AssetCatalog.activeAssets.first { it.type == selectedType })
     }
     var assetMenuExpanded by remember { mutableStateOf(false) }
-    var unitPrice by remember(transactionToEdit) {
-        mutableStateOf(transactionToEdit?.unitPrice?.toPlainString().orEmpty())
+    var unitPrice by remember(transactionToEdit, initialUnitPrice) {
+        mutableStateOf(transactionToEdit?.unitPrice?.toPlainString() ?: initialUnitPrice?.toString().orEmpty())
     }
-    var commissionFee by remember(transactionToEdit) {
-        mutableStateOf(transactionToEdit?.commissionFee?.toPlainString().orEmpty())
+    var commissionFee by remember(transactionToEdit, initialCommissionFee) {
+        mutableStateOf(transactionToEdit?.commissionFee?.toPlainString() ?: initialCommissionFee?.toString().orEmpty())
     }
     val dateFormat = remember { SimpleDateFormat(ASSET_TRANSACTION_DATE_FORMAT, Locale.getDefault()) }
     val initialDateInMillis = remember(transactionToEdit) {
@@ -136,6 +139,8 @@ fun RegisterAssetTransactionDialog(
         mutableStateOf(
             if (transactionToEdit != null && selectedAction == transactionToEdit.action) {
                 transactionToEdit.quantity.toPlainString()
+            } else if (initialQuantity != null && selectedAction != TransactionAction.DIVIDEND) {
+                initialQuantity.toString()
             } else if (selectedAction == TransactionAction.DIVIDEND) {
                 calculatedQuantity?.toPlainString().orEmpty()
             } else {

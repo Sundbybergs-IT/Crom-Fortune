@@ -179,6 +179,8 @@ class AssetDataRetrievalCoroutineWorker(
                     stockSymbol = recommendation.command.stockSymbol(),
                     currencyCode = recommendation.command.currency().currencyCode,
                     pricePerStock = recommendation.command.price(),
+                    quantity = recommendation.command.quantity(),
+                    commissionFee = recommendation.command.commissionFee(),
                     orderAction = orderAction
                 )
 

@@ -254,6 +254,23 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                 Notifications(
                     viewModel = notificationsViewModel,
                     onNavigateTo = { route -> onNavigate(route.toNavKey()) },
+                    onRecommendationClick = { notification ->
+                        if (notification.orderAction == "Buy") {
+                            DialogHandler.showBuyStockDialog(
+                                stockSymbol = notification.stockSymbol,
+                                quantity = notification.quantity,
+                                pricePerStock = notification.pricePerStock,
+                                commissionFee = notification.commissionFee
+                            )
+                        } else if (notification.orderAction == "Sell") {
+                            DialogHandler.showSellStockDialog(
+                                stockSymbol = notification.stockSymbol,
+                                quantity = notification.quantity,
+                                pricePerStock = notification.pricePerStock,
+                                commissionFee = notification.commissionFee
+                            )
+                        }
+                    },
                     onBack = onBack
                 )
             }
@@ -881,6 +898,9 @@ fun AddDialogs(
             RegisterAssetTransactionDialog(
                 action = TransactionAction.BUY,
                 initialAssetId = dialogViewState.stockSymbol,
+                initialQuantity = dialogViewState.quantity,
+                initialUnitPrice = dialogViewState.pricePerStock,
+                initialCommissionFee = dialogViewState.commissionFee,
                 sharesHeldOnExDate = { assetId, dateInMillis ->
                     homeViewModel.getSharesHeldOnExDate(localContext, portfolioNameState.value, assetId, dateInMillis)
                 },
@@ -906,6 +926,9 @@ fun AddDialogs(
             RegisterAssetTransactionDialog(
                 action = TransactionAction.SELL,
                 initialAssetId = dialogViewState.stockSymbol,
+                initialQuantity = dialogViewState.quantity,
+                initialUnitPrice = dialogViewState.pricePerStock,
+                initialCommissionFee = dialogViewState.commissionFee,
                 sharesHeldOnExDate = { assetId, dateInMillis ->
                     homeViewModel.getSharesHeldOnExDate(localContext, portfolioNameState.value, assetId, dateInMillis)
                 },

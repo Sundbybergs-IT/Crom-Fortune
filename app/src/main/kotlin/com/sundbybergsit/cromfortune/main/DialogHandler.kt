@@ -72,8 +72,18 @@ object DialogHandler {
         _dialogViewState.value = DialogViewState.ShowAboutDialog
     }
 
-    fun showBuyStockDialog(stockSymbol: String? = null) {
-        _dialogViewState.value = DialogViewState.ShowBuyStockDialog(stockSymbol = stockSymbol?.let(::assetId))
+    fun showBuyStockDialog(
+        stockSymbol: String? = null,
+        quantity: Int? = null,
+        pricePerStock: Double? = null,
+        commissionFee: Double? = null
+    ) {
+        _dialogViewState.value = DialogViewState.ShowBuyStockDialog(
+            stockSymbol = stockSymbol?.let(::assetId),
+            quantity = quantity,
+            pricePerStock = pricePerStock,
+            commissionFee = commissionFee
+        )
     }
 
     fun showStockEvents(
@@ -92,8 +102,15 @@ object DialogHandler {
         )
     }
 
-    fun showSellStockDialog(stockSymbol: String? = null) {
-        _dialogViewState.value = DialogViewState.ShowSellStockDialog(stockSymbol = stockSymbol?.let(::assetId))
+    fun showSellStockDialog(
+        stockSymbol: String? = null,
+        quantity: Int? = null,
+        pricePerStock: Double? = null,
+        commissionFee: Double? = null
+    ) {
+        _dialogViewState.value = DialogViewState.ShowSellStockDialog(
+            stockSymbol = stockSymbol?.let(::assetId), quantity, pricePerStock, commissionFee
+        )
     }
 
     fun showRegisterDividendDialog(stockSymbol: String? = null) {
@@ -170,9 +187,19 @@ object DialogHandler {
         ) :
             DialogViewState()
 
-        data class ShowBuyStockDialog(val stockSymbol: String? = null) : DialogViewState()
+        data class ShowBuyStockDialog(
+            val stockSymbol: String? = null,
+            val quantity: Int? = null,
+            val pricePerStock: Double? = null,
+            val commissionFee: Double? = null
+        ) : DialogViewState()
 
-        data class ShowSellStockDialog(val stockSymbol: String? = null) : DialogViewState()
+        data class ShowSellStockDialog(
+            val stockSymbol: String? = null,
+            val quantity: Int? = null,
+            val pricePerStock: Double? = null,
+            val commissionFee: Double? = null
+        ) : DialogViewState()
 
         data class ShowRegisterDividendDialog(val stockSymbol: String? = null) : DialogViewState()
 

@@ -72,6 +72,13 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `notifications` ADD COLUMN `quantity` INTEGER")
+        db.execSQL("ALTER TABLE `notifications` ADD COLUMN `commissionFee` REAL")
+    }
+}
+
 @Database(
     entities = [
         PortfolioEntity::class,
@@ -82,7 +89,7 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         NotificationEntity::class,
         AssetPriceEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class CromFortuneDatabase : RoomDatabase() {
@@ -127,7 +134,7 @@ abstract class CromFortuneDatabase : RoomDatabase() {
                     "crom_fortune_database"
                 )
                     .allowMainThreadQueries()
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
             }
         }

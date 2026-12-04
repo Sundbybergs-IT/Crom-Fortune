@@ -10,5 +10,7 @@ data class NotificationMessage(
     val stockSymbol: String? = null,
     val currencyCode: String? = null,
     val pricePerStock: Double? = null,
+    val quantity: Int? = null,
+    val commissionFee: Double? = null,
     val orderAction: String? = null
 )

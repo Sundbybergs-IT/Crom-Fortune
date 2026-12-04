@@ -62,6 +62,7 @@ fun Notifications(
     viewModel: NotificationsViewModel,
     pagerState: PagerState = rememberPagerState(initialPage = 0, pageCount = { 2 }),
     onNavigateTo: (String) -> Unit,
+    onRecommendationClick: (NotificationMessage) -> Unit = {},
     onBack: (() -> Unit)? = null
 ) {
     val configuration = LocalConfiguration.current
@@ -169,6 +170,7 @@ fun Notifications(
                                 NotificationsTab(
                                     notification = notification,
                                     formatter = formatter,
+                                    onRecommendationClick = onRecommendationClick,
                                     onDelete = { notificationToDelete ->
                                         viewModel.remove(notificationToDelete)
                                     }
@@ -211,9 +213,14 @@ private fun NotificationsEmptyState() {
 fun NotificationsTab(
     notification: NotificationMessage,
     formatter: SimpleDateFormat,
+    onRecommendationClick: (NotificationMessage) -> Unit = {},
     onDelete: ((NotificationMessage) -> Unit)? = null
 ) {
+    val isRecommendation = notification.stockSymbol != null &&
+        notification.orderAction != null && notification.pricePerStock != null
     Card(
+        onClick = { if (isRecommendation) onRecommendationClick(notification) },
+        enabled = isRecommendation,
         modifier = Modifier
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(
