@@ -25,6 +25,7 @@ object AssetCatalog {
         stock("EOLU-B.ST", "Eolus Vind AB (publ)", "SEK"),
         stock("FCX", "Freeport-McMoRan Inc.", "USD"),
         stock("FERRO.ST", "Ferroamp Elektronik AB (publ)", "SEK"),
+        stock("GME", "GameStop Corp.", "USD"),
         stock("FIA1S.HE", "Finnair Oyj", "EUR"),
         stock("GBK.ST", "Goodbye Kansas Group AB (publ)", "SEK"),
         stock("GGG.V", "G6 Materials Corp.", "CAD", AssetStatus.DELISTED),

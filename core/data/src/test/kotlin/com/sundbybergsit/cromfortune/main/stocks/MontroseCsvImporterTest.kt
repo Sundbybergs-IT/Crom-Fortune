@@ -44,6 +44,23 @@ class MontroseCsvImporterTest {
     }
 
     @Test
+    fun `import - when Berkshire Hathaway B transaction - parses correctly`() {
+        val csvContent = """
+            Datum,Typ,Konto,Värdepapper / Beskr.,Ticker,ISIN,Antal,Kurs,Kursvaluta,Totalt,Totalvaluta,Courtage,Courtagevaluta
+            2026-11-20,Sälj,2364560,Berkshire Hathaway B,BRKB,US0846707026,-1,573.37,USD,5836.93,SEK,8.77,SEK
+        """.trimIndent()
+
+        val result = MontroseCsvImporter().import(ByteArrayInputStream(csvContent.toByteArray()))
+        val transaction = result.transactions.first { it.action == TransactionAction.SELL }
+
+        assertEquals("BRK-B", transaction.symbol)
+        assertEquals(TransactionAction.SELL, transaction.action)
+        assertEquals(BigDecimal.ONE, transaction.quantity)
+        assertTrue(BigDecimal("573.37").compareTo(transaction.unitPrice) == 0)
+        assertTrue(BigDecimal("8.77").compareTo(transaction.commissionFee) == 0)
+    }
+
+    @Test
     fun `import - when dividend transaction - parses correctly`() {
         val csvContent = """
             Datum,Typ,Konto,Värdepapper / Beskr.,Ticker,ISIN,Antal,Kurs,Kursvaluta,Totalt,Totalvaluta,Courtage,Courtagevaluta
