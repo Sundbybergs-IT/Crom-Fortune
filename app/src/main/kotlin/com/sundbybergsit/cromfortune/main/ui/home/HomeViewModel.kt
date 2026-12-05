@@ -117,6 +117,24 @@ class HomeViewModel(
                 // Ignore splits before first stock order
             } else if (stockOrderAggregate == null) {
                 val stockOrder = checkNotNull(stockEvent.stockOrder)
+                if (stockOrder.orderAction == "Buy") {
+                    val rateInSek = CurrencyRateRepository.currencyRates.value
+                        .find { currencyRate -> currencyRate.iso4217CurrencySymbol == stockOrder.currency }
+                        ?.rateInSek ?: 1.0
+                    val outsideCapital = userSimulatedCashWallet.buyWithTopUp(
+                        quantity = stockOrder.quantity,
+                        pricePerStock = stockOrder.pricePerStock,
+                        rateInSek = rateInSek,
+                        commissionFeeSek = stockOrder.commissionFee
+                    )
+                    cromCashWallet.fund(amountSek = outsideCapital)
+                    cromCashWallet.buy(
+                        quantity = stockOrder.quantity.intValueExact(),
+                        pricePerStock = stockOrder.pricePerStock,
+                        rateInSek = rateInSek,
+                        commissionFeeSek = stockOrder.commissionFee
+                    )
+                }
                 Log.d(TAG, "Creating Crom aggregate for [${stockOrder.name}] with ${decisionMoments.size} decision moment(s)")
                 val stockName = AssetCatalog.findById(stockOrder.assetId)?.displayName ?: stockOrder.name
                 stockOrderAggregate = StockOrderAggregate(

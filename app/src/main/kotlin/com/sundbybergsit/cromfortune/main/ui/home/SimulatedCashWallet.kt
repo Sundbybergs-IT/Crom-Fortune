@@ -61,12 +61,6 @@ class SimulatedCashWallet(initialCreditSek: BigDecimal = BigDecimal.ZERO) {
             commissionFeeSek.toBigDecimal()
     }
 
-    /** Removes a payout from the wallet. */
-    fun withdraw(amountSek: BigDecimal) {
-        require(amountSek.signum() >= 0) { "Withdrawal cannot be negative" }
-        creditSek -= amountSek
-    }
-
     fun dividend(quantity: BigDecimal, pricePerStock: Double, rateInSek: Double, commissionFeeSek: Double = 0.0) {
         creditSek += quantity * pricePerStock.toBigDecimal() * rateInSek.toBigDecimal() -
             commissionFeeSek.toBigDecimal()
