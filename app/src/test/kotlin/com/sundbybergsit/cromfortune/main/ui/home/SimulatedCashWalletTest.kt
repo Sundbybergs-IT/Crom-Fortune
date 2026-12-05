@@ -38,6 +38,15 @@ class SimulatedCashWalletTest {
     }
 
     @Test
+    fun `withdrawal reduces available credit`() {
+        val wallet = SimulatedCashWallet(initialCreditSek = BigDecimal("100"))
+
+        wallet.withdraw(amountSek = BigDecimal("45"))
+
+        assertEquals(BigDecimal("55"), wallet.creditSek)
+    }
+
+    @Test
     fun `dividend adds income to credit`() {
         val wallet = SimulatedCashWallet(initialCreditSek = BigDecimal("100"))
 

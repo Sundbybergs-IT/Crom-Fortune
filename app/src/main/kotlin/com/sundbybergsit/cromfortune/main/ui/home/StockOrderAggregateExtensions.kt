@@ -35,6 +35,10 @@ fun StockOrderAggregate.applyStockOrderForRecommendedEvent(
                 rateInSek = rateInSek,
                 commissionFeeSek = stockOrder.commissionFee
             )
+            cromCashWallet.withdraw(
+                amountSek = stockOrder.quantity * stockOrder.pricePerStock.toBigDecimal() * rateInSek.toBigDecimal() -
+                    stockOrder.commissionFee.toBigDecimal()
+            )
             if (stockOrder.pricePerStock == 0.0) {
                 val cromQty = getExactQuantity()
                 if (cromQty.signum() > 0) {
