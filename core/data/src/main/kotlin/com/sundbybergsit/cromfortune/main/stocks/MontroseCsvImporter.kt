@@ -86,6 +86,7 @@ class MontroseCsvImporter {
 
         for (i in 1 until lines.size) {
             val line = lines[lines.size-i]
+            val csvRowNumber = lines.size - i + 1
             if (line.isBlank()) continue
             val columns = parseCsvLine(line, delimiter).map { it.trim() }
             val maxIndex = maxOf(
@@ -128,7 +129,7 @@ class MontroseCsvImporter {
 
             if (rawQuantity == null) {
                 if (typeStr != "Övrigt" && typeStr != "Omvandling") {
-                    errors.add("Rad $i: Ogiltigt antal '$antalStr'")
+                    errors.add("Rad $csvRowNumber: Ogiltigt antal '$antalStr'")
                 }
                 continue
             }
@@ -136,7 +137,7 @@ class MontroseCsvImporter {
             val dateInMillis = try {
                 LocalDate.parse(dateStr).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
             } catch (_: Exception) {
-                errors.add("Rad $i: Ogiltigt datumformat '$dateStr'")
+                errors.add("Rad $csvRowNumber: Ogiltigt datumformat '$dateStr'")
                 continue
             }
 
@@ -154,7 +155,7 @@ class MontroseCsvImporter {
                 TransactionAction.BUY -> {
                     val absQty = rawQuantity.abs()
                     if (absQty <= BigDecimal.ZERO) {
-                        errors.add("Rad $i: Ogiltigt köpantal")
+                        errors.add("Rad $csvRowNumber: Ogiltigt köpantal")
                         continue
                     }
                     absQty
@@ -163,7 +164,7 @@ class MontroseCsvImporter {
                 TransactionAction.SELL -> {
                     val absQty = rawQuantity.abs()
                     if (absQty <= BigDecimal.ZERO) {
-                        errors.add("Rad $i: Ogiltigt säljantal")
+                        errors.add("Rad $csvRowNumber: Ogiltigt säljantal")
                         continue
                     }
                     absQty
@@ -171,7 +172,7 @@ class MontroseCsvImporter {
 
                 TransactionAction.DIVIDEND -> {
                     if (rawQuantity < BigDecimal.ZERO) {
-                        errors.add("Rad $i: Ogiltigt utdelningsantal")
+                        errors.add("Rad $csvRowNumber: Ogiltigt utdelningsantal")
                         continue
                     }
                     rawQuantity
@@ -181,12 +182,12 @@ class MontroseCsvImporter {
             if (action != TransactionAction.DIVIDEND && quantity.scale()
                     .coerceAtLeast(0) > matchedAsset.quantityScale
             ) {
-                errors.add("Rad $i: För många decimaler för ${matchedAsset.symbol}")
+                errors.add("Rad $csvRowNumber: För många decimaler för ${matchedAsset.symbol}")
                 continue
             }
 
             if (unitPrice < BigDecimal.ZERO) {
-                errors.add("Rad $i: Ogiltig kurs '$kursStr'")
+                errors.add("Rad $csvRowNumber: Ogiltig kurs '$kursStr'")
                 continue
             }
 
