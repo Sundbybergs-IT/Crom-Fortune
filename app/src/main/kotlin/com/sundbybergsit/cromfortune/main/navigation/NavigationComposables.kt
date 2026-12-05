@@ -327,9 +327,9 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                     importReport = Pair(0, importErrors)
                                 }
                             } else {
-                                importReport = Pair(
-                                    0,
-                                    importErrors.ifEmpty { listOf("Inga giltiga transaktioner eller splittar hittades i filen") })
+                                // An empty result without importer errors means that the file
+                                // was already imported, not that the import failed.
+                                importReport = Pair(0, importErrors)
                             }
                         } catch (e: Exception) {
                             importReport = Pair(
