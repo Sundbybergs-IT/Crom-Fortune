@@ -101,8 +101,8 @@ internal fun Project.configureKotlin() {
             val warningsAsErrors: String? by project
             allWarningsAsErrors.set(warningsAsErrors.toBoolean())
             freeCompilerArgs.addAll(
-                // For creation of default methods in interfaces
-                "-Xjvm-default=all",
+                // Generate JVM default methods without compatibility stubs.
+                "-jvm-default=no-compatibility",
                 // Avoid having to stutter experimental annotations all over the codebase
                 "-opt-in=androidx.compose.animation.ExperimentalAnimationApi",
                 "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
