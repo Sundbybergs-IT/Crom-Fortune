@@ -166,6 +166,12 @@ class AvanzaCsvImporter {
                 continue
             }
 
+            // Avanza settles fractional stock holdings in cash. The stock model only
+            // supports whole shares, so this is intentionally not imported as a sale.
+            if (typeStr == "Utbokning fraktioner") {
+                continue
+            }
+
             val isSecuritiesDistribution = typeStr == "Utdelning värdepapper"
             val action = when {
                 typeStr == "Köp" || (isSecuritiesDistribution && rawQuantity > BigDecimal.ZERO) -> TransactionAction.BUY

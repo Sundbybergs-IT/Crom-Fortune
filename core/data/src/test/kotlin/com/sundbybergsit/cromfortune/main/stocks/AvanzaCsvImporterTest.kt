@@ -80,6 +80,19 @@ class AvanzaCsvImporterTest {
     }
 
     @Test
+    fun `import - when fractional stock payout transaction - ignores it`() {
+        val csvContent = """
+            Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
+            2025-01-24;5011017;Utbokning fraktioner;Embracer Group B;-0,833333;197,029131;;;;;SEK;SE0023615885;-280,495105
+        """.trimIndent()
+
+        val result = AvanzaCsvImporter().import(ByteArrayInputStream(csvContent.toByteArray()))
+
+        assertTrue(result.transactions.isEmpty())
+        assertTrue(result.errors.isEmpty())
+    }
+
+    @Test
     fun `import - when dividend transaction - parses correctly`() {
         val csvContent = """
             Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
