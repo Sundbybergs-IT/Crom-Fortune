@@ -10,9 +10,12 @@ import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.sundbybergsit.cromfortune.main.navigation.AppNavigation
@@ -25,6 +28,28 @@ private const val REVIEW_PROMPT_DELAY_MILLIS = 10_000L
 
 class MainActivity : ComponentActivity(), Taggable {
 
+    private val appUpdateManager: AppUpdateManager by lazy {
+        AppUpdateManagerFactory.create(this)
+    }
+    private var updateFlowStarted = false
+    private var updateReadySnackShown = false
+
+    private val activityResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result: ActivityResult ->
+            updateFlowStarted = false
+            if (result.resultCode == RESULT_OK) {
+                Log.d(TAG, "Update flow completed.")
+            } else {
+                Log.d(TAG, "Update flow cancelled or failed. Result code: ${result.resultCode}")
+            }
+        }
+
+    private val installStateUpdatedListener = InstallStateUpdatedListener { installState ->
+        if (installState.installStatus() == InstallStatus.DOWNLOADED) {
+            showUpdateReadySnack()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -35,34 +60,73 @@ class MainActivity : ComponentActivity(), Taggable {
                 AppNavigation(portfolioRepository = PortfolioRepository)
             }
         }
-        val appUpdateManager = AppUpdateManagerFactory.create(this)
-        val activityResultLauncher =
-            registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result: ActivityResult ->
-                if (result.resultCode == RESULT_OK) {
-                    Log.d(TAG, "Update was ok.")
-                } else {
-                    Log.d(TAG, "Update flow failed! Result code: " + result.resultCode)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!BuildConfig.DEBUG) {
+            appUpdateManager.registerListener(installStateUpdatedListener)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!BuildConfig.DEBUG) {
+            checkForAppUpdate()
+        }
+    }
+
+    override fun onStop() {
+        if (!BuildConfig.DEBUG) {
+            appUpdateManager.unregisterListener(installStateUpdatedListener)
+        }
+        super.onStop()
+    }
+
+    private fun checkForAppUpdate() {
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
+            when {
+                appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED -> {
+                    showUpdateReadySnack()
                 }
+
+                appUpdateInfo.updateAvailability() ==
+                    UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
+                    startFlexibleUpdate(appUpdateInfo)
+                }
+
+                appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                    appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) -> {
+                    startFlexibleUpdate(appUpdateInfo)
+                }
+
+                else -> scheduleReviewPrompt()
             }
-        val appUpdateInfoTask = appUpdateManager.appUpdateInfo
-        var updateFlowStarted = false
-        appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
-            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
-                && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
-            ) {
-                updateFlowStarted = true
-                appUpdateManager.startUpdateFlowForResult(
-                    appUpdateInfo,
-                    activityResultLauncher,
-                    AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(),
-                )
-            }
+        }.addOnFailureListener { exception ->
+            Log.w(TAG, "Could not check for in-app update.", exception)
+            scheduleReviewPrompt()
         }
-        appUpdateInfoTask.addOnCompleteListener {
-            if (!updateFlowStarted) {
-                scheduleReviewPrompt()
-            }
-        }
+    }
+
+    private fun startFlexibleUpdate(appUpdateInfo: com.google.android.play.core.appupdate.AppUpdateInfo) {
+        if (updateFlowStarted) return
+        updateFlowStarted = true
+        appUpdateManager.startUpdateFlowForResult(
+            appUpdateInfo,
+            activityResultLauncher,
+            AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(),
+        )
+    }
+
+    private fun showUpdateReadySnack() {
+        if (updateReadySnackShown) return
+        updateReadySnackShown = true
+        DialogHandler.showSnack(
+            getString(R.string.generic_update_completed),
+            getString(R.string.action_install) to {
+                appUpdateManager.completeUpdate()
+            },
+        )
     }
 
     private fun scheduleReviewPrompt() {

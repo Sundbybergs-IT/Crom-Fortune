@@ -53,7 +53,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -81,9 +80,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
-import com.google.android.play.core.appupdate.AppUpdateManager
-import com.google.android.play.core.ktx.AppUpdateResult
-import com.google.android.play.core.ktx.requestUpdateFlow
 import com.sundbybergsit.cromfortune.core.ui.OverflowMenu
 import com.sundbybergsit.cromfortune.core.ui.PagerStateSelectionHapticFeedbackLaunchedEffect
 import com.sundbybergsit.cromfortune.domain.AssetPriceApi
@@ -113,7 +109,6 @@ fun Home(
     assetPriceApi: AssetPriceApi = StockPriceRepository,
     onNavigateTo: (String) -> Unit,
     onOpenNotifications: () -> Unit = { onNavigateTo("notifications") },
-    appUpdateManager: AppUpdateManager,
 ) {
     val tag = "Home"
     val localContext = LocalContext.current
@@ -121,20 +116,6 @@ fun Home(
     val tabs = portfoliosState.toList()
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
     val refreshStatus = viewModel.refreshStatusStateFlow.collectAsState()
-    if (!BuildConfig.DEBUG) {
-        val requestUpdateFlow = remember(appUpdateManager) { appUpdateManager.requestUpdateFlow() }
-        val appUpdateResultState = requestUpdateFlow.collectAsState(initial = AppUpdateResult.NotAvailable)
-        val updateResult = appUpdateResultState.value
-        val updateCompletedString = stringResource(R.string.generic_update_completed)
-        val actionInstallString = stringResource(R.string.action_install)
-        LaunchedEffect(key1 = updateResult) {
-            handleInAppUpdateResult(
-                updateResult = updateResult,
-                downloadedMessage = updateCompletedString,
-                installActionLabel = actionInstallString,
-            )
-        }
-    }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->

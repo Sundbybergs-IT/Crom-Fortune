@@ -9,7 +9,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.sundbybergsit.cromfortune.domain.AssetCatalog
 import com.sundbybergsit.cromfortune.domain.AssetEvent
 import com.sundbybergsit.cromfortune.domain.AssetPrice
@@ -496,7 +495,6 @@ class HomeComposablesKtTest {
             Home(
                 viewModel = viewModel,
                 onNavigateTo = {},
-                appUpdateManager = AppUpdateManagerFactory.create(context)
             )
         }
     }

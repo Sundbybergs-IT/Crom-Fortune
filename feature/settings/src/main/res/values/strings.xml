@@ -10,6 +10,7 @@
     <string name="settings_import_montrose">Import Montrose transactions (CSV)</string>
     <string name="settings_import_montrose_description">Import buy and sell transactions from a Montrose CSV export</string>
     <string name="settings_import_success">Successfully imported %d transactions</string>
+    <string name="settings_import_no_new_transactions">No new transactions found. The file has already been imported.</string>
     <string name="settings_import_error">Failed to import transactions</string>
     <string name="settings_import_report_title">Import Report</string>
     <string name="settings_import_warnings">Warnings and skipped rows:</string>

@@ -103,7 +103,6 @@ import androidx.core.net.toUri
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.sundbybergsit.cromfortune.algorithm.api.RecommendationAlgorithm
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromFortuneV1RecommendationAlgorithm
 import com.sundbybergsit.cromfortune.core.ui.BottomSheetContent
@@ -175,8 +174,6 @@ private val STATUS_COLUMN_WIDTH = 40.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
-    val context = LocalContext.current
-    val appUpdateManager = remember { AppUpdateManagerFactory.create(context) }
     val scope = rememberCoroutineScope()
 
     val homeBackStack = rememberNavBackStack(Home)
@@ -227,7 +224,6 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                     viewModel = homeViewModel,
                     onNavigateTo = { route -> onNavigate(route.toNavKey()) },
                     onOpenNotifications = { onNavigate(Notifications) },
-                    appUpdateManager = appUpdateManager
                 )
             }
 
@@ -358,10 +354,18 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = if (successCount > 0) {
-                                        stringResource(SettingsR.string.settings_import_success, successCount)
-                                    } else {
-                                        stringResource(SettingsR.string.settings_import_error)
+                                    text = when {
+                                        successCount > 0 -> {
+                                            stringResource(SettingsR.string.settings_import_success, successCount)
+                                        }
+
+                                        reportErrors.isEmpty() -> {
+                                            stringResource(SettingsR.string.settings_import_no_new_transactions)
+                                        }
+
+                                        else -> {
+                                            stringResource(SettingsR.string.settings_import_error)
+                                        }
                                     }
                                 )
                                 if (reportErrors.isNotEmpty()) {
