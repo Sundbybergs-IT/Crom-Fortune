@@ -84,6 +84,7 @@ class AvanzaCsvImporterTest {
         val csvContent = """
             Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
             2025-01-24;5011017;Utbokning fraktioner;Embracer Group B;-0,833333;197,029131;;;;;SEK;SE0023615885;-280,495105
+            2025-01-24;Aktier (Högrisk);Utdelning värdepapper;Embracer Group B;0,833333;;;;;;;SE0023615885;
         """.trimIndent()
 
         val result = AvanzaCsvImporter().import(ByteArrayInputStream(csvContent.toByteArray()))

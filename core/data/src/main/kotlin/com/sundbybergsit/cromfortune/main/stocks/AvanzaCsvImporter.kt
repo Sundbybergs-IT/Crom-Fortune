@@ -167,8 +167,12 @@ class AvanzaCsvImporter {
             }
 
             // Avanza settles fractional stock holdings in cash. The stock model only
-            // supports whole shares, so this is intentionally not imported as a sale.
-            if (typeStr == "Utbokning fraktioner") {
+            // supports whole shares, so these fractional corporate-action rows are
+            // intentionally not imported.
+            if (typeStr == "Utbokning fraktioner" ||
+                (typeStr == "Utdelning värdepapper" &&
+                    rawQuantity.stripTrailingZeros().scale().coerceAtLeast(0) > matchedAsset.quantityScale)
+            ) {
                 continue
             }
 
