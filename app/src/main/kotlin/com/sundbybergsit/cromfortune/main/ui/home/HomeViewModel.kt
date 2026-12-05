@@ -128,12 +128,6 @@ class HomeViewModel(
                         commissionFeeSek = stockOrder.commissionFee
                     )
                     cromCashWallet.fund(amountSek = outsideCapital)
-                    cromCashWallet.buy(
-                        quantity = stockOrder.quantity.intValueExact(),
-                        pricePerStock = stockOrder.pricePerStock,
-                        rateInSek = rateInSek,
-                        commissionFeeSek = stockOrder.commissionFee
-                    )
                 }
                 Log.d(TAG, "Creating Crom aggregate for [${stockOrder.name}] with ${decisionMoments.size} decision moment(s)")
                 val stockName = AssetCatalog.findById(stockOrder.assetId)?.displayName ?: stockOrder.name
