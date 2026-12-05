@@ -394,12 +394,15 @@ fun StocksHeader(
     sortOrder: HomeViewModel.SortOrder = HomeViewModel.SortOrder.NAME_ASCENDING
 ) {
     var count = BigDecimal.ZERO
+    var securitiesValue = BigDecimal.ZERO
     for (stockOrderAggregate in stockOrderAggregates) {
         for (currencyRate in currencyRates) {
             if (currencyRate.iso4217CurrencySymbol == stockOrderAggregate.currency.currencyCode) {
                 val assetPrice = assetPriceApi.getAssetPrice(stockOrderAggregate.assetId)
                 assetPrice?.let { price ->
-                    count += stockOrderAggregate.profit(price.price).multiply(currencyRate.rateInSek.toBigDecimal())
+                    val rateInSek = currencyRate.rateInSek.toBigDecimal()
+                    count += stockOrderAggregate.profit(price.price).multiply(rateInSek)
+                    securitiesValue += stockOrderAggregate.quantity.multiply(price.price).multiply(rateInSek)
                 }
                 break
             }
@@ -435,6 +438,11 @@ fun StocksHeader(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(R.string.home_securities_value, format.format(securitiesValue)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 simulatedCashBalanceSek?.let { balance ->
                     Text(

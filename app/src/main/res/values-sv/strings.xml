@@ -126,6 +126,7 @@
     <string name="home_realized_profit_format">Avkastning: %1$s</string>
     <string name="home_quantity">Antal</string>
     <string name="home_portfolio_profit">Portföljvinst</string>
+    <string name="home_securities_value">Värdepappersvärde: %1$s</string>
     <string name="home_cash_balance">Kassa: %1$s</string>
     <string name="home_asset_logo">Logotyp för %1$s</string>
     <string name="home_sort">Sortera</string>
