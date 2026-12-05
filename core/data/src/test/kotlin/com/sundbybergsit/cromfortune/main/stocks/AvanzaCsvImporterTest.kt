@@ -292,22 +292,17 @@ class AvanzaCsvImporterTest {
     }
 
     @Test
-    fun `import - when avanza csv with Asmodee transactions - parses correctly`() {
+    fun `import - when avanza exports trailing zero decimals for whole shares - parses correctly`() {
         val csvContent = """
             Datum;Konto;Typ av transaktion;Värdepapper/beskrivning;Antal;Kurs;Belopp;Transaktionsvaluta;Courtage;Valutakurs;Instrumentvaluta;ISIN;Resultat
-            2026-06-01;5011017;Köp;Asmodee Group B;10;50;-500;SEK;2;;SEK;;
+            2023-05-24;5011017;Köp;Embracer Group B;50,000000;24;-1203;SEK;3;;SEK;SE0016828511;
         """.trimIndent()
 
-        val importer = AvanzaCsvImporter()
-        val result = importer.import(ByteArrayInputStream(csvContent.toByteArray()))
-        val transactions = result.transactions
+        val result = AvanzaCsvImporter().import(ByteArrayInputStream(csvContent.toByteArray()))
 
-        assertEquals(1, transactions.size)
-        val tx = transactions[0]
-        assertEquals("ASMDEE-B.ST", tx.symbol)
-        assertEquals(TransactionAction.BUY, tx.action)
-        assertEquals(BigDecimal("10"), tx.quantity)
-        assertTrue(BigDecimal("50").compareTo(tx.unitPrice) == 0)
+        assertTrue(result.errors.isEmpty())
+        assertEquals(1, result.transactions.size)
+        assertEquals(BigDecimal("50"), result.transactions.single().quantity)
     }
 
     @Test

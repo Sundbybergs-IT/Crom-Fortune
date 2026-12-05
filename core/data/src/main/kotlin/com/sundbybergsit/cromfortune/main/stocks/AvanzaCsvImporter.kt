@@ -210,7 +210,12 @@ class AvanzaCsvImporter {
                 }
             }
 
-            if (action != TransactionAction.DIVIDEND && quantity.scale()
+            // Avanza may export whole-share quantities with trailing zero decimals,
+            // for example 50,000000. Those zeros do not represent fractional shares.
+            val normalizedQuantity = quantity.stripTrailingZeros().let {
+                if (it.scale() < 0) it.setScale(0) else it
+            }
+            if (action != TransactionAction.DIVIDEND && normalizedQuantity.scale()
                     .coerceAtLeast(0) > matchedAsset.quantityScale
             ) {
                 errors.add("Rad $i: För många decimaler för ${matchedAsset.symbol}")
@@ -256,7 +261,7 @@ class AvanzaCsvImporter {
                         dateInMillis = dateInMillis,
                         unitPrice = unitPrice,
                         commissionFee = commissionFee,
-                        quantity = quantity
+                        quantity = normalizedQuantity
                     )
                 )
             }
