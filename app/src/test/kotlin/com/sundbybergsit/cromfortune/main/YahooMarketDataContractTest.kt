@@ -14,7 +14,7 @@ class YahooMarketDataContractTest {
     fun `configured crypto symbols return positive SEK quotes`() {
         val cryptocurrencies = AssetCatalog.cryptocurrencies
 
-        assertEquals(listOf("BTC-SEK", "ETH-SEK", "LTC-SEK"), cryptocurrencies.map { it.marketDataSymbol })
+        assertEquals(listOf("BTC-USD", "ETH-USD", "LTC-USD"), cryptocurrencies.map { it.marketDataSymbol })
         assertTrue(cryptocurrencies.all { it.quoteCurrency == Currency.getInstance("SEK") })
 
         val result = YahooMarketDataClient.getPrices(cryptocurrencies)

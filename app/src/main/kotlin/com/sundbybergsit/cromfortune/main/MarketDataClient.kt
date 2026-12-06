@@ -1,6 +1,7 @@
 package com.sundbybergsit.cromfortune.main
 
 import com.sundbybergsit.cromfortune.domain.AssetPrice
+import com.sundbybergsit.cromfortune.domain.AssetType
 import com.sundbybergsit.cromfortune.domain.TradableAsset
 import yahoofinance.get
 import yahoofinance.getFxHax
@@ -35,7 +36,25 @@ object YahooMarketDataClient : MarketDataClient {
                 .mapNotNull { (marketDataSymbol, stock) ->
                     stock.quote?.price?.let { price -> marketDataSymbol to price }
                 }.toMap()
-            val prices = mapExactMarketDataPrices(assets, marketDataPrices)
+            val usdToSekRate = if (assets.any { asset -> asset.type == AssetType.CRYPTO }) {
+                BigDecimal.valueOf(getRateInSek(Currency.getInstance("USD")))
+            } else {
+                null
+            }
+            val prices = assets.mapNotNull { asset ->
+                marketDataPrices[asset.marketDataSymbol]?.let { price ->
+                    val priceInQuoteCurrency = if (asset.type == AssetType.CRYPTO && asset.quoteCurrency.currencyCode == "SEK") {
+                        price.multiply(usdToSekRate)
+                    } else {
+                        price
+                    }
+                    asset.id to AssetPrice(
+                        assetId = asset.id,
+                        currency = asset.quoteCurrency,
+                        price = priceInQuoteCurrency
+                    )
+                }
+            }.toMap()
             MarketDataResult(
                 prices = prices,
                 failures = assets.filterNot { asset -> prices.containsKey(asset.id) }
