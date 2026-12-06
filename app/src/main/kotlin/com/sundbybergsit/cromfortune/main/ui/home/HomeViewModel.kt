@@ -25,6 +25,7 @@ import com.sundbybergsit.cromfortune.domain.notifications.NotificationMessage
 import com.sundbybergsit.cromfortune.domain.notifications.NotificationsRepository
 import com.sundbybergsit.cromfortune.main.AssetRefreshCoordinator
 import com.sundbybergsit.cromfortune.main.AssetRefreshStatusRepository
+import com.sundbybergsit.cromfortune.main.CryptoTransactionMigration
 import com.sundbybergsit.cromfortune.main.DialogHandler
 import com.sundbybergsit.cromfortune.main.PortfolioRepository
 import com.sundbybergsit.cromfortune.main.R
@@ -51,7 +52,10 @@ class HomeViewModel(
     private val assetTransactionRepositoryFactory: (Context, String) -> AssetTransactionApi = { ctx, name -> AssetTransactionRepository(ctx, name) },
     private val stockOrderRepositoryFactory: (Context, String) -> StockOrderApi = { ctx, name -> StockOrderRepository(ctx, name) },
     private val stockSplitRepositoryFactory: (Context, String) -> StockSplitApi = { ctx, name -> StockSplitRepository(ctx, porfolioName = name) },
-    private val notificationsRepositoryFactory: (Context) -> NotificationsRepository = { ctx -> NotificationsRepositoryImpl(ctx) }
+    private val notificationsRepositoryFactory: (Context) -> NotificationsRepository = { ctx -> NotificationsRepositoryImpl(ctx) },
+    private val cryptoTransactionMigrationFactory: (Context) -> CryptoTransactionMigration = { ctx ->
+        CryptoTransactionMigration { portfolioName -> AssetTransactionRepository(ctx, portfolioName) }
+    }
 ) : ViewModel() {
 
     companion object {
@@ -184,6 +188,11 @@ class HomeViewModel(
 
     private fun refresh(context: Context) {
         val allPortfolioNames = PortfolioRepository.portfolioNamesStateFlow.value
+        CurrencyRateRepository.currencyRates.value
+            .find { it.iso4217CurrencySymbol == "USD" && it.rateInSek.isFinite() && it.rateInSek > 0.0 }
+            ?.let { usdRate ->
+                cryptoTransactionMigrationFactory(context).migrate(allPortfolioNames, usdRate.rateInSek)
+            }
         val portfolioViewStates: MutableMap<String, ViewState> = mutableMapOf()
         for (portfolioName in allPortfolioNames) {
             if (portfolioName == PortfolioRepository.CROM_PORTFOLIO_NAME) {
@@ -348,8 +357,11 @@ class HomeViewModel(
             val firstTransaction = events.firstNotNullOfOrNull { event -> event.transaction } ?: return@mapNotNull null
             val catalogAsset = AssetCatalog.findById(assetId)
             val rate = CurrencyRateRepository.currencyRates.value
-                .find { it.iso4217CurrencySymbol == firstTransaction.quoteCurrencyCode }
-                ?.rateInSek?.toBigDecimal() ?: BigDecimal.ONE
+                .find { it.iso4217CurrencySymbol == firstTransaction.quoteCurrencyCode && it.rateInSek.isFinite() && it.rateInSek > 0.0 }
+                ?.rateInSek?.toBigDecimal()
+                ?: if (firstTransaction.assetType == AssetType.CRYPTO && firstTransaction.quoteCurrencyCode == "USD") {
+                    return@mapNotNull null
+                } else BigDecimal.ONE
             val holding = AssetHolding(
                 assetId = assetId,
                 assetType = firstTransaction.assetType,
@@ -374,8 +386,11 @@ class HomeViewModel(
         val firstTransaction = events.firstNotNullOfOrNull { event -> event.transaction } ?: return BigDecimal.ZERO
         val catalogAsset = AssetCatalog.findById(assetId)
         val rate = CurrencyRateRepository.currencyRates.value
-            .find { it.iso4217CurrencySymbol == firstTransaction.quoteCurrencyCode }
-            ?.rateInSek?.toBigDecimal() ?: BigDecimal.ONE
+            .find { it.iso4217CurrencySymbol == firstTransaction.quoteCurrencyCode && it.rateInSek.isFinite() && it.rateInSek > 0.0 }
+            ?.rateInSek?.toBigDecimal()
+            ?: if (firstTransaction.assetType == AssetType.CRYPTO && firstTransaction.quoteCurrencyCode == "USD") {
+                return BigDecimal.ZERO
+            } else BigDecimal.ONE
         val holding = AssetHolding(
             assetId = assetId,
             assetType = firstTransaction.assetType,
@@ -400,8 +415,11 @@ class HomeViewModel(
             val transaction = checkNotNull(firstEvent.transaction)
             val catalogAsset = AssetCatalog.findById(assetId)
             val rate = CurrencyRateRepository.currencyRates.value
-                .find { it.iso4217CurrencySymbol == transaction.quoteCurrencyCode }
-                ?.rateInSek?.toBigDecimal() ?: BigDecimal.ONE
+                .find { it.iso4217CurrencySymbol == transaction.quoteCurrencyCode && it.rateInSek.isFinite() && it.rateInSek > 0.0 }
+                ?.rateInSek?.toBigDecimal()
+                ?: if (transaction.assetType == AssetType.CRYPTO && transaction.quoteCurrencyCode == "USD") {
+                    return@mapNotNull null
+                } else BigDecimal.ONE
             val holding = AssetHolding(
                 assetId = assetId,
                 assetType = transaction.assetType,

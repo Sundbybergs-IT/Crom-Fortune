@@ -22,7 +22,12 @@ data class MarketDataResult(
 object YahooMarketDataClient : MarketDataClient {
 
     override fun getRateInSek(currency: Currency): Double =
-        getFxHax("${currency.currencyCode}SEK=X")?.price?.toDouble() ?: 1.0
+        if (currency.currencyCode == "SEK") {
+            1.0
+        } else {
+            getFxHax("${currency.currencyCode}SEK=X")?.price?.toDouble()
+                ?: throw IllegalStateException("Exchange rate unavailable for ${currency.currencyCode}SEK")
+        }
 
     override fun getPrices(assets: Collection<TradableAsset>): MarketDataResult {
         return try {

@@ -44,7 +44,7 @@ data class AssetTransaction(
     }
 
     companion object {
-        const val CURRENT_SCHEMA_VERSION = 3
+        const val CURRENT_SCHEMA_VERSION = 4
 
         fun fromStockOrder(order: StockOrder): AssetTransaction {
             val catalogAsset = AssetCatalog.findById(order.assetId)

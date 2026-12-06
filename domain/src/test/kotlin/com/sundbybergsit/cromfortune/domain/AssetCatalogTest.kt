@@ -40,7 +40,7 @@ class AssetCatalogTest {
             AssetCatalog.cryptocurrencies.map(TradableAsset::id)
         )
         assertEquals(
-            listOf("BTC-USD", "ETH-USD", "LTC-USD"),
+            listOf("BTC-SEK", "ETH-SEK", "LTC-SEK"),
             AssetCatalog.cryptocurrencies.map(TradableAsset::marketDataSymbol)
         )
         assertEquals(

@@ -72,9 +72,9 @@ object AssetCatalog {
     )
 
     val cryptocurrencies: List<TradableAsset> = listOf(
-        cryptocurrency("BTC", "Bitcoin", "BTC-USD"),
-        cryptocurrency("ETH", "Ethereum", "ETH-USD"),
-        cryptocurrency("LTC", "Litecoin", "LTC-USD")
+        cryptocurrency("BTC", "Bitcoin", "BTC-SEK"),
+        cryptocurrency("ETH", "Ethereum", "ETH-SEK"),
+        cryptocurrency("LTC", "Litecoin", "LTC-SEK")
     )
 
     val assets: List<TradableAsset> = stocks + cryptocurrencies
@@ -119,7 +119,7 @@ object AssetCatalog {
         symbol = symbol,
         displayName = displayName,
         type = AssetType.CRYPTO,
-        quoteCurrency = Currency.getInstance("USD"),
+        quoteCurrency = Currency.getInstance("SEK"),
         marketDataSymbol = marketDataSymbol,
         quantityScale = 8
     )
