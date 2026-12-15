@@ -15,6 +15,7 @@ include(
     ":app",
     ":core:ui",
     ":core:data",
+    ":data:preferences",
     ":feature:settings",
     ":algorithm:algorithmApi",
     ":algorithm:algorithmCore",
@@ -23,6 +24,7 @@ include(
 )
 project(":core:ui").projectDir = file("$rootDir/core/ui")
 project(":core:data").projectDir = file("$rootDir/core/data")
+project(":data:preferences").projectDir = file("$rootDir/data/preferences")
 project(":feature:settings").projectDir = file("$rootDir/feature/settings")
 project(":algorithm:algorithmApi").projectDir = file("$rootDir/algorithm/algorithm-api")
 project(":algorithm:algorithmCore").projectDir = file("$rootDir/algorithm/algorithm-core")

@@ -57,6 +57,7 @@ dependencies {
     platform(libs.composeBom)
 
     implementation(projects.core.data)
+    implementation(projects.data.preferences)
     implementation(projects.core.ui)
     implementation(projects.feature.settings)
     implementation(projects.algorithm.algorithmApi)

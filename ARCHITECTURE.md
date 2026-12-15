@@ -33,7 +33,8 @@ crom-fortune
 | `:app` | Android entry points, navigation, screens, view models, and app wiring |
 | `:feature:settings` | Settings UI and callbacks for app-specific actions |
 | `:core:ui` | Shared Compose components and presentation helpers |
-| `:core:data` | Room/DataStore repositories and broker CSV importers |
+| `:core:data` | Remaining Room repositories and broker CSV importers during migration |
+| `:data:preferences` | Extracted refresh, mute, and theme preference repositories; currently reuses the legacy database module |
 | `:domain` | Platform-independent models and contracts for assets, transactions, and portfolios |
 | `:algorithm:algorithmApi` | Recommendation contracts and shared types |
 | `:algorithm:algorithmCore` | Shared recommendation logic |
@@ -98,8 +99,11 @@ introducing a cycle between data modules.
 1. **Establish the baseline.** Map repository consumers, screen dependencies,
    and tests. Record the existing Room database name, schema and migration
    behavior, plus preference store names. Run the existing tests and debug build.
-2. **Extract data capabilities.** Use `:data:preferences` as the first slice.
-   Move the shared Room infrastructure to `:core:database` without changing the
+2. **Extract data capabilities.** The first slice, `:data:preferences`, is now
+   present and owns refresh, mute, and theme preference code. It temporarily
+   depends on `:core:data` for the legacy Room database and mute DAO; its Room
+   runtime dependency is declared explicitly so the module compiles. Next, move
+   the shared Room infrastructure to `:core:database` without changing the
    database or its schema, then extract notifications, market data, and portfolio
    repositories with their tests. Keep `:core:data` temporarily for code not yet
    moved; remove it once its last consumer switches.
