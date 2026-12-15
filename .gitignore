@@ -2,6 +2,9 @@
 .gradle/
 local.properties
 
+#Local sample files
+*.csv
+
 #Kotlin
 .kotlin/
 
