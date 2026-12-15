@@ -8,7 +8,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.core.data)
+    implementation(projects.core.database)
     implementation(libs.androidxDatastorePreferences)
     implementation(libs.kotlinxCoroutinesCore)
     implementation(libs.roomRuntime)

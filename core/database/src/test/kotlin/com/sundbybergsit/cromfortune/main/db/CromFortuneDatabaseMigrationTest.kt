@@ -4,12 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.sundbybergsit.cromfortune.main.CromTestRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -19,9 +17,6 @@ import org.robolectric.annotation.Config
 class CromFortuneDatabaseMigrationTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
-
-    @get:Rule
-    val cromTestRule = CromTestRule()
 
     @Test
     fun `MIGRATION_1_2 and MIGRATION_2_3 - preserves all user data across migrations`() {

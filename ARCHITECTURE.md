@@ -18,6 +18,7 @@ crom-fortune
 |   `-- :settings
 |-- :core
 |   |-- :ui
+|   |-- :database
 |   `-- :data
 |-- :algorithm
 |   |-- :algorithmApi
@@ -33,8 +34,9 @@ crom-fortune
 | `:app` | Android entry points, navigation, screens, view models, and app wiring |
 | `:feature:settings` | Settings UI and callbacks for app-specific actions |
 | `:core:ui` | Shared Compose components and presentation helpers |
-| `:core:data` | Remaining Room repositories and broker CSV importers during migration |
-| `:data:preferences` | Extracted refresh, mute, and theme preference repositories; currently reuses the legacy database module |
+| `:core:data` | Remaining repositories and broker CSV importers during migration; depends on `:core:database` |
+| `:core:database` | Shared Room database, entities, DAOs, and migrations |
+| `:data:preferences` | Extracted refresh, mute, and theme preference repositories; depends on `:core:database` |
 | `:domain` | Platform-independent models and contracts for assets, transactions, and portfolios |
 | `:algorithm:algorithmApi` | Recommendation contracts and shared types |
 | `:algorithm:algorithmCore` | Shared recommendation logic |
@@ -100,13 +102,13 @@ introducing a cycle between data modules.
    and tests. Record the existing Room database name, schema and migration
    behavior, plus preference store names. Run the existing tests and debug build.
 2. **Extract data capabilities.** The first slice, `:data:preferences`, is now
-   present and owns refresh, mute, and theme preference code. It temporarily
-   depends on `:core:data` for the legacy Room database and mute DAO; its Room
-   runtime dependency is declared explicitly so the module compiles. Next, move
-   the shared Room infrastructure to `:core:database` without changing the
-   database or its schema, then extract notifications, market data, and portfolio
-   repositories with their tests. Keep `:core:data` temporarily for code not yet
-   moved; remove it once its last consumer switches.
+   present and owns refresh, mute, and theme preference code. The shared Room
+   infrastructure has now been moved to `:core:database` without changing the
+   database name, schema, migrations, or package names. `:data:preferences`
+   depends directly on `:core:database`, and `:core:data` depends on it while
+   retaining the repositories and importers not yet extracted. Remaining work in
+   this phase is to extract notifications, market data, and portfolio repositories
+   with their tests, then remove `:core:data` once its last consumer switches.
 3. **Extract features.** Use `:feature:settings` as the template. Start with
    notifications, then move Home, Dashboard, and Transactions with their UI
    tests and resources. Before separating the last three, replace their shared

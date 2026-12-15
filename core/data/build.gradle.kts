@@ -16,15 +16,11 @@ dependencies {
     implementation(libs.kotlinxCoroutinesCore)
     implementation(libs.kotlinxSerializationCore)
     implementation(libs.kotlinxSerializationJson)
-    implementation(libs.roomRuntime)
-    implementation(libs.roomKtx)
+    implementation(projects.core.database)
     implementation(libs.androidxDatastorePreferences)
-
-    ksp(libs.roomCompiler)
 
     testImplementation(libs.androidxTestJunit)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinxCoroutinesTest)
     testImplementation(libs.robolectric)
-    testImplementation(libs.roomTesting)
 }
