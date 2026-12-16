@@ -14,7 +14,7 @@ import androidx.lifecycle.ViewModelProvider
 @MainThread
 @Composable
 inline fun <reified VM : ViewModel> activityBoundViewModel(
-    noinline factoryProducer: (() -> ViewModelProvider.Factory)
+    noinline factoryProducer: (() -> ViewModelProvider.Factory)?
 ): Lazy<VM> {
     val activity = LocalContext.current.findComponentActivity()
         ?: LocalView.current.context.findComponentActivity()
