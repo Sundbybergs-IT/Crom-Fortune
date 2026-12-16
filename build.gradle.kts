@@ -44,8 +44,18 @@ subprojects {
 
         properties {
             val buildDir = layout.buildDirectory.get().asFile
-            property("sonar.sources", "src/main/kotlin,src/main/java")
-            property("sonar.tests", "src/test/kotlin,src/test/java")
+            val sourceDirectories = listOf("src/main/kotlin", "src/main/java")
+                .filter { file(it).isDirectory }
+                .joinToString(",")
+            val testDirectories = listOf("src/test/kotlin", "src/test/java")
+                .filter { file(it).isDirectory }
+                .joinToString(",")
+            if (sourceDirectories.isNotEmpty()) {
+                property("sonar.sources", sourceDirectories)
+            }
+            if (testDirectories.isNotEmpty()) {
+                property("sonar.tests", testDirectories)
+            }
             property("sonar.java.binaries", "${buildDir}/classes/kotlin/main,${buildDir}/intermediates/javac/debug/classes,${buildDir}/tmp/kotlin-classes/debug,${buildDir}/intermediates/kotlin-classes/debug,${buildDir}/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")
             property("sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/jacocoTestReport/jacocoTestReport.xml")
             property("sonar.junit.reportPaths", "${buildDir}/test-results/testDebugUnitTest,${buildDir}/test-results/test")
