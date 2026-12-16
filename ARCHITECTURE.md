@@ -107,7 +107,12 @@ introducing a cycle between data modules.
 1. **Establish the baseline.** Map repository consumers, screen dependencies,
    and tests. Record the existing Room database name, schema and migration
    behavior, plus preference store names. Run the existing tests and debug build.
-2. **Extract data capabilities.** The first slice, `:data:preferences`, is now
+2. **Extract data capabilities.** The notifications data capability remains in `:data:notifications`.
+   The first feature slice, `:feature:notifications`, now owns notification UI, view model,
+   factory, resources, and tests. It depends only on `:data:notifications`, `:domain`, and
+   `:core:ui`; navigation registration and cross-feature callbacks remain in `:app`.
+   
+3. **Extract data capabilities.** The first slice, `:data:preferences`, is now
    present and owns refresh, mute, and theme preference code. The shared Room
    infrastructure has now been moved to `:core:database` without changing the
    database name, schema, migrations, or package names. `:data:preferences`

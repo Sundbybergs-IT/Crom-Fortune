@@ -11,8 +11,8 @@ import com.sundbybergsit.cromfortune.domain.AssetPrice
 import com.sundbybergsit.cromfortune.domain.AssetType
 import com.sundbybergsit.cromfortune.domain.currencies.CurrencyRate
 import com.sundbybergsit.cromfortune.main.CromTestRule
-import com.sundbybergsit.cromfortune.main.currencies.CurrencyRateRepository
-import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
+import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
+import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import com.sundbybergsit.cromfortune.main.ui.home.PortfolioItem
 import org.junit.Assert.assertEquals
 import org.junit.Rule

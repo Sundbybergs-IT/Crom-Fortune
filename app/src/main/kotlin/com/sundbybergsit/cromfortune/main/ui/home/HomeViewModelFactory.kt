@@ -2,7 +2,7 @@ package com.sundbybergsit.cromfortune.main.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.sundbybergsit.cromfortune.main.PortfolioRepository
+import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 

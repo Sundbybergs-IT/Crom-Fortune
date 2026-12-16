@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.sundbybergsit.cromfortune.main.settings.StockRetrievalSettings
+import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
 
 class BootCompletedReceiver : BroadcastReceiver() {
 

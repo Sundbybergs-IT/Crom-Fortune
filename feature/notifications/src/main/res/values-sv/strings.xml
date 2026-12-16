@@ -1,0 +1,7 @@
+<resources>
+    <string name="action_delete">Ta bort</string>
+    <string name="notifications_empty">Det finns inga notifieringar</string>
+    <string name="notifications_title">Notifieringar</string>
+    <string name="notifications_old_title">Gamla notifieringar</string>
+    <string name="notifications_new_title">Nya notifieringar</string>
+</resources>

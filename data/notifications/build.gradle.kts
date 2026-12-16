@@ -3,6 +3,8 @@ plugins {
     id("cromfortune.android.library.jacoco")
 }
 
+group = "com.sundbybergsit.cromfortune.data.notifications"
+
 android {
     namespace = "com.sundbybergsit.cromfortune.data.notifications"
 }

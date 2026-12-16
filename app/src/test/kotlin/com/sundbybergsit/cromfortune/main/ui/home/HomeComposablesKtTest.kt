@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sundbybergsit.cromfortune.core.database.CromFortuneDatabase
 import com.sundbybergsit.cromfortune.domain.AssetCatalog
 import com.sundbybergsit.cromfortune.domain.AssetEvent
 import com.sundbybergsit.cromfortune.domain.AssetPrice
@@ -20,11 +21,10 @@ import com.sundbybergsit.cromfortune.domain.TransactionAction
 import com.sundbybergsit.cromfortune.domain.notifications.NotificationMessage
 import com.sundbybergsit.cromfortune.main.CoroutineScopeTestRule
 import com.sundbybergsit.cromfortune.main.CromTestRule
-import com.sundbybergsit.cromfortune.main.Databases
-import com.sundbybergsit.cromfortune.main.PortfolioRepository
+import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
 import com.sundbybergsit.cromfortune.main.R
-import com.sundbybergsit.cromfortune.main.notifications.NotificationsRepositoryImpl
-import com.sundbybergsit.cromfortune.main.stocks.AvanzaCsvImporter
+import com.sundbybergsit.cromfortune.data.notifications.NotificationsRepositoryImpl
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.AvanzaCsvImporter
 import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
 import org.junit.Before
 import org.junit.Rule
@@ -55,7 +55,7 @@ class HomeComposablesKtTest {
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
-        com.sundbybergsit.cromfortune.main.db.CromFortuneDatabase.getInstance(context).clearAllTables()
+        CromFortuneDatabase.getInstance(context).clearAllTables()
         StockPriceRepository.clear()
         PortfolioRepository.init(context)
         PortfolioRepository.saveNew(TEST_PORTFOLIO_NAME)
@@ -141,7 +141,7 @@ class HomeComposablesKtTest {
         assertEquals(BigDecimal("0.00000001"), item.quantity)
         assertTrue(item.assetEvents.isNotEmpty())
         assertTrue(item.legacyStockEvents.isEmpty())
-        assertEquals(setOf(bitcoin.id), com.sundbybergsit.cromfortune.main.stocks.AssetTransactionRepository(context, TEST_PORTFOLIO_NAME).assetIds())
+        assertEquals(setOf(bitcoin.id), com.sundbybergsit.cromfortune.data.portfolio.stocks.AssetTransactionRepository(context, TEST_PORTFOLIO_NAME).assetIds())
     }
 
     @Test

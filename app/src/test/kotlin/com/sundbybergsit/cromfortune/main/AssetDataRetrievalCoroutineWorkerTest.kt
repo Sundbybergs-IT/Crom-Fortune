@@ -9,7 +9,7 @@ import com.sundbybergsit.cromfortune.domain.AssetCatalog
 import com.sundbybergsit.cromfortune.domain.AssetPrice
 import com.sundbybergsit.cromfortune.domain.TradableAsset
 import com.sundbybergsit.cromfortune.main.currencies.CurrencyRateRepository
-import com.sundbybergsit.cromfortune.main.settings.StockRetrievalSettings
+import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
 import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -101,7 +101,7 @@ class AssetDataRetrievalCoroutineWorkerTest {
 
     @Test
     fun `notification repository supports orderAction and deduplication logic`() {
-        val repository = com.sundbybergsit.cromfortune.main.notifications.NotificationsRepositoryImpl(context)
+        val repository = com.sundbybergsit.cromfortune.data.notifications.NotificationsRepositoryImpl(context)
         repository.clear()
         val notificationBuy = com.sundbybergsit.cromfortune.domain.notifications.NotificationMessage(
             dateInMillis = System.currentTimeMillis(),

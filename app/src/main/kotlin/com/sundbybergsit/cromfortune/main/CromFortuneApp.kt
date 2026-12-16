@@ -3,12 +3,14 @@ package com.sundbybergsit.cromfortune.main
 import android.app.Application
 import android.util.Log
 import androidx.work.Configuration
-import com.sundbybergsit.cromfortune.main.notes.AssetNoteRepository
+import com.sundbybergsit.cromfortune.data.portfolio.Databases
+import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
+import com.sundbybergsit.cromfortune.data.portfolio.notes.AssetNoteRepository
 import com.sundbybergsit.cromfortune.main.notifications.NotificationUtil
-import com.sundbybergsit.cromfortune.main.settings.StockMuteSettingsRepository
-import com.sundbybergsit.cromfortune.main.settings.StockRetrievalSettings
-import com.sundbybergsit.cromfortune.main.settings.ThemeSettingsRepository
-import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
+import com.sundbybergsit.cromfortune.data.preferences.StockMuteSettingsRepository
+import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
+import com.sundbybergsit.cromfortune.data.preferences.ThemeSettingsRepository
+import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import java.net.CookieHandler
 import java.net.CookieManager
 

@@ -63,6 +63,7 @@ dependencies {
     implementation(projects.data.notifications)
     implementation(projects.core.ui)
     implementation(projects.feature.settings)
+    implementation(projects.feature.notifications)
     implementation(projects.algorithm.algorithmApi)
     implementation(projects.algorithm.algorithmCore)
     implementation(projects.algorithm.cromFortuneV1)

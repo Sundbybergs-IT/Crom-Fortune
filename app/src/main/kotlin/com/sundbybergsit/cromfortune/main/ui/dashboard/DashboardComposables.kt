@@ -23,11 +23,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ChainStyle
 import androidx.constraintlayout.compose.ConstraintLayout
-import com.sundbybergsit.cromfortune.main.PortfolioRepository
+import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
 import com.sundbybergsit.cromfortune.main.R
 import com.sundbybergsit.cromfortune.main.RefreshFromViewStateLaunchedEffect
-import com.sundbybergsit.cromfortune.main.currencies.CurrencyRateRepository
-import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
+import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
+import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModel
 import com.sundbybergsit.cromfortune.main.ui.home.PortfolioItem
 import java.math.BigDecimal
