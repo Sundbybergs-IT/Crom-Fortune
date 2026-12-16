@@ -77,49 +77,35 @@ gradle.projectsEvaluated {
     }
 }
 
-subprojects {
-
-    sonar {
-
-        properties {
-            val buildDir = layout.buildDirectory.get().asFile
-            val sourceDirectories = listOf("src/main/kotlin", "src/main/java")
-                .filter { file(it).isDirectory }
-                .joinToString(",")
-            val testDirectories = listOf("src/test/kotlin", "src/test/java")
-                .filter { file(it).isDirectory }
-                .joinToString(",")
-            if (sourceDirectories.isNotEmpty()) {
-                property("sonar.sources", sourceDirectories)
-            }
-            if (testDirectories.isNotEmpty()) {
-                property("sonar.tests", testDirectories)
-            }
-            property("sonar.java.binaries", listOf(
-                "${buildDir}/classes/kotlin/main",
-                "${buildDir}/intermediates/javac/debug/classes",
-                "${buildDir}/tmp/kotlin-classes/debug",
-                "${buildDir}/intermediates/kotlin-classes/debug",
-                "${buildDir}/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"
-            ).joinToString(","))
-            property("sonar.junit.reportPaths", listOf(
-                "${buildDir}/test-results/testDebugUnitTest",
-                "${buildDir}/test-results/test"
-            ).joinToString(","))
-        }
-
-    }
-
-}
-
 fun isSnapshotVersion(): Boolean {
     val envSnapshotVersion = System.getenv("snapshotVersion")
     return envSnapshotVersion?.toBoolean() ?: true
 }
 
+val sonarSourceDirectories = subprojects.flatMap { project ->
+    listOf(project.file("src/main/kotlin"), project.file("src/main/java"))
+        .filter(File::isDirectory)
+}
+
+val sonarTestDirectories = subprojects.flatMap { project ->
+    listOf(project.file("src/test/kotlin"), project.file("src/test/java"))
+        .filter(File::isDirectory)
+}
+
 sonar {
 
     properties {
+        property("sonar.sources", sonarSourceDirectories.joinToString(",") { it.absolutePath })
+        property("sonar.tests", sonarTestDirectories.joinToString(",") { it.absolutePath })
+        property("sonar.java.binaries", subprojects.flatMap { project ->
+            listOf(
+                "classes/kotlin/main",
+                "intermediates/javac/debug/classes",
+                "tmp/kotlin-classes/debug",
+                "intermediates/kotlin-classes/debug",
+                "intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"
+            ).map { project.file("build/$it") }.filter(File::isDirectory)
+        }.joinToString(",") { it.absolutePath })
         property("sonar.projectKey", "Sundbybergs-IT_Crom-Fortune")
         property("sonar.organization", "sundbybergs-it")
         property("sonar.host.url", "https://sonarcloud.io")
