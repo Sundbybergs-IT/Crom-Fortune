@@ -441,6 +441,10 @@ class HomeComposablesKtTest {
             requestedAssetIds = setOf(litecoin.id)
         )
         StockPriceRepository.updateAssetPrices(assetPrices = emptyList(), requestedAssetIds = setOf(litecoin.id))
+        assertTrue(
+            StockPriceRepository.assetPricesStateFlow.value.statuses
+                .any { it.assetPrice.assetId == litecoin.id && it.isStale }
+        )
 
         setContent()
 
