@@ -8,9 +8,9 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import com.sundbybergsit.cromfortune.domain.AssetCatalog
 import com.sundbybergsit.cromfortune.domain.AssetPrice
 import com.sundbybergsit.cromfortune.domain.TradableAsset
-import com.sundbybergsit.cromfortune.main.currencies.CurrencyRateRepository
+import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
 import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
-import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
+import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

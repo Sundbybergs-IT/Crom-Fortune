@@ -25,7 +25,7 @@ import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
 import com.sundbybergsit.cromfortune.main.R
 import com.sundbybergsit.cromfortune.data.notifications.NotificationsRepositoryImpl
 import com.sundbybergsit.cromfortune.data.portfolio.stocks.AvanzaCsvImporter
-import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
+import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
