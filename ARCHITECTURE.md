@@ -121,11 +121,14 @@ introducing a cycle between data modules.
    Notifications and market data remain in dedicated modules. The former
    `:core:data` module was removed after its remaining sources and consumers were
    migrated.
-3. **Extract features.** Use `:feature:settings` as the template. Start with
-   notifications, then move Home, Dashboard, and Transactions with their UI
-   tests and resources. Before separating the last three, replace their shared
-   Home view model dependency with shared data contracts and feature-owned UI
-   state. Keep route registration and cross-feature navigation in `:app`.
+3. **Extract features.** The first feature slice, `:feature:notifications`, is
+   now extracted and verified. It owns notification UI, view model, factory,
+   resources, and tests; `:app` retains route registration and cross-feature
+   callbacks. Use `:feature:settings` as the template for the remaining Home,
+   Dashboard, and Transactions extractions. Before separating the last three,
+   replace their shared Home view model dependency with shared data contracts
+   and feature-owned UI state. Keep route registration and cross-feature
+   navigation in `:app`.
 4. **Verify and clean up.** For each slice, run the affected module tests and
    `:app:assembleDebug`. Before removing the old wiring, smoke-test existing
    portfolio data, CSV import and re-import, refresh, notifications, and

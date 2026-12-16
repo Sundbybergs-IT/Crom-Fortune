@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sundbybergsit.cromfortune.domain.notifications.NotificationMessage
-import com.sundbybergsit.cromfortune.main.CoroutineScopeTestRule
 import com.sundbybergsit.cromfortune.data.notifications.NotificationsRepositoryImpl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

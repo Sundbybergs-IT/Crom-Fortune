@@ -1,8 +1,8 @@
-package com.sundbybergsit.cromfortune.main
+package com.sundbybergsit.cromfortune.feature.notifications
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
@@ -24,7 +24,7 @@ class CoroutineScopeTestRule(private val setMain: Boolean = false) : TestRule {
         lateinit var testDispatcher: TestDispatcher
         lateinit var testScope: TestScope
         override fun evaluate() {
-            testDispatcher = StandardTestDispatcher()
+            testDispatcher = UnconfinedTestDispatcher()
             testScope = TestScope(testDispatcher)
             if (setMain) Dispatchers.setMain(testDispatcher)
             try { base.evaluate() } finally { if (setMain) Dispatchers.resetMain() }
