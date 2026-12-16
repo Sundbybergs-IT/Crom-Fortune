@@ -109,6 +109,7 @@ fun Home(
     assetPriceApi: AssetPriceApi = StockPriceRepository,
     onNavigateTo: (String) -> Unit,
     onOpenNotifications: () -> Unit = { onNavigateTo("notifications") },
+    enableAutomaticRefresh: Boolean = true,
 ) {
     val tag = "Home"
     val localContext = LocalContext.current
@@ -117,15 +118,17 @@ fun Home(
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { tabs.size })
     val refreshStatus = viewModel.refreshStatusStateFlow.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner, viewModel) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshAutomatically(localContext)
+    if (enableAutomaticRefresh) {
+        DisposableEffect(lifecycleOwner, viewModel) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    viewModel.refreshAutomatically(localContext)
+                }
             }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
+            }
         }
     }
     var expanded by remember { mutableStateOf(false) }
@@ -500,8 +503,7 @@ private fun AssetCard(
 ) {
     val assetPriceState = StockPriceRepository.assetPricesStateFlow.collectAsState().value
     val priceStatus = assetPriceState.statuses.find { it.assetPrice.assetId == item.assetId }
-    val assetPrice = assetPriceState.assetPrices.find { it.assetId == item.assetId }
-        ?: assetPriceApi.getAssetPrice(item.assetId)
+    val assetPrice = assetPriceApi.getAssetPrice(item.assetId)
     val currencyFormat = NumberFormat.getCurrencyInstance().apply {
         currency = item.currency
         maximumFractionDigits = 2
