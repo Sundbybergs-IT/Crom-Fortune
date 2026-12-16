@@ -452,7 +452,9 @@ class HomeComposablesKtTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.waitUntil(timeoutMillis = 5_000) {
-            viewModel.portfoliosStateFlow.value[TEST_PORTFOLIO_NAME]?.items?.size == 1
+            viewModel.portfoliosStateFlow.value[TEST_PORTFOLIO_NAME]?.items?.size == 1 &&
+                StockPriceRepository.assetPricesStateFlow.value.statuses
+                    .any { it.assetPrice.assetId == litecoin.id && it.isStale }
         }
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Litecoin").assertIsDisplayed()
