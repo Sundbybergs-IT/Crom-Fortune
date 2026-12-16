@@ -498,13 +498,14 @@ private fun AssetCard(
     readOnly: Boolean,
     noteText: String?
 ) {
+    val assetPriceState = StockPriceRepository.assetPricesStateFlow.collectAsState().value
+    val priceStatus = assetPriceState.statuses.find { it.assetPrice.assetId == item.assetId }
     val assetPrice = assetPriceApi.getAssetPrice(item.assetId)
     val currencyFormat = NumberFormat.getCurrencyInstance().apply {
         currency = item.currency
         maximumFractionDigits = 2
     }
-    val priceStatuses = StockPriceRepository.assetPricesStateFlow.collectAsState().value.statuses
-    val stale = priceStatuses.find { it.assetPrice.assetId == item.assetId }?.isStale == true
+    val stale = priceStatus?.isStale == true
     val profit = assetPrice?.let { item.profit(it.price) }
     val invested = item.acquisitionValue.multiply(item.quantity)
     val stockMuteMuteSettings = StockMuteSettingsRepository.STOCK_MUTE_MUTE_SETTINGS
