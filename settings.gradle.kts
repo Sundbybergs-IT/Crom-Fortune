@@ -14,7 +14,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(
     ":app",
     ":core:ui",
-    ":core:data",
+    ":data:portfolio",
     ":core:database",
     ":data:preferences",
     ":data:notifications",
@@ -26,7 +26,7 @@ include(
     ":domain"
 )
 project(":core:ui").projectDir = file("$rootDir/core/ui")
-project(":core:data").projectDir = file("$rootDir/core/data")
+project(":data:portfolio").projectDir = file("$rootDir/data/portfolio")
 project(":core:database").projectDir = file("$rootDir/core/database")
 project(":data:preferences").projectDir = file("$rootDir/data/preferences")
 project(":data:notifications").projectDir = file("$rootDir/data/notifications")

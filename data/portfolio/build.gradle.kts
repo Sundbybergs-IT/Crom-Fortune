@@ -2,11 +2,10 @@ plugins {
     id("cromfortune.android.library")
     id("cromfortune.android.library.jacoco")
     id("kotlinx-serialization")
-    alias(libs.plugins.ksp)
 }
 
 android {
-    namespace = "com.sundbybergsit.cromfortune.core.data"
+    namespace = "com.sundbybergsit.cromfortune.data.portfolio"
 }
 
 dependencies {
@@ -20,7 +19,6 @@ dependencies {
     implementation(projects.data.notifications)
     implementation(projects.data.marketdata)
 
-    testImplementation(projects.data.marketdata)
     testImplementation(libs.androidxTestJunit)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinxCoroutinesTest)
