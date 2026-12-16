@@ -58,6 +58,7 @@ dependencies {
 
     implementation(projects.core.data)
     implementation(projects.data.preferences)
+    implementation(projects.data.notifications)
     implementation(projects.core.ui)
     implementation(projects.feature.settings)
     implementation(projects.algorithm.algorithmApi)

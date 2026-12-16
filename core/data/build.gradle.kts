@@ -17,7 +17,7 @@ dependencies {
     implementation(libs.kotlinxSerializationCore)
     implementation(libs.kotlinxSerializationJson)
     implementation(projects.core.database)
-    implementation(libs.androidxDatastorePreferences)
+    implementation(projects.data.notifications)
 
     testImplementation(libs.androidxTestJunit)
     testImplementation(libs.junit)

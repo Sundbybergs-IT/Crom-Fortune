@@ -20,6 +20,9 @@ crom-fortune
 |   |-- :ui
 |   |-- :database
 |   `-- :data
+|-- :data
+|   |-- :notifications
+|   `-- :preferences
 |-- :algorithm
 |   |-- :algorithmApi
 |   |-- :algorithmCore
@@ -34,9 +37,10 @@ crom-fortune
 | `:app` | Android entry points, navigation, screens, view models, and app wiring |
 | `:feature:settings` | Settings UI and callbacks for app-specific actions |
 | `:core:ui` | Shared Compose components and presentation helpers |
-| `:core:data` | Remaining repositories and broker CSV importers during migration; depends on `:core:database` |
+| `:core:data` | Remaining portfolio, stock, currency, notes repositories and broker CSV importers during migration; depends on `:core:database` and extracted data modules |
 | `:core:database` | Shared Room database, entities, DAOs, and migrations |
 | `:data:preferences` | Extracted refresh, mute, and theme preference repositories; depends on `:core:database` |
+| `:data:notifications` | Extracted notification repository implementation and tests; depends on `:core:database` and `:domain` |
 | `:domain` | Platform-independent models and contracts for assets, transactions, and portfolios |
 | `:algorithm:algorithmApi` | Recommendation contracts and shared types |
 | `:algorithm:algorithmCore` | Shared recommendation logic |
@@ -106,9 +110,10 @@ introducing a cycle between data modules.
    infrastructure has now been moved to `:core:database` without changing the
    database name, schema, migrations, or package names. `:data:preferences`
    depends directly on `:core:database`, and `:core:data` depends on it while
-   retaining the repositories and importers not yet extracted. Remaining work in
-   this phase is to extract notifications, market data, and portfolio repositories
-   with their tests, then remove `:core:data` once its last consumer switches.
+   retaining the repositories and importers not yet extracted. Notifications are
+   now extracted into `:data:notifications`; remaining work is to extract market
+   data and portfolio repositories with their tests, then remove `:core:data` once
+   its last consumer switches.
 3. **Extract features.** Use `:feature:settings` as the template. Start with
    notifications, then move Home, Dashboard, and Transactions with their UI
    tests and resources. Before separating the last three, replace their shared
