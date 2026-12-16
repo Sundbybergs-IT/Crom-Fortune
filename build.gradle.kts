@@ -95,8 +95,8 @@ val sonarTestDirectories = subprojects.flatMap { project ->
 sonar {
 
     properties {
-        property("sonar.sources", sonarSourceDirectories.joinToString(",") { it.absolutePath })
-        property("sonar.tests", sonarTestDirectories.joinToString(",") { it.absolutePath })
+        property("sonar.sources", sonarSourceDirectories.joinToString(",") { it.relativeTo(rootDir).path })
+        property("sonar.tests", sonarTestDirectories.joinToString(",") { it.relativeTo(rootDir).path })
         property("sonar.java.binaries", subprojects.flatMap { project ->
             listOf(
                 "classes/kotlin/main",
