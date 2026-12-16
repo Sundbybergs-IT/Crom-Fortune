@@ -102,10 +102,6 @@ subprojects {
                 "${buildDir}/intermediates/kotlin-classes/debug",
                 "${buildDir}/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"
             ).joinToString(","))
-            property(
-                "sonar.coverage.jacoco.xmlReportPaths",
-                file("${buildDir}/reports/jacoco/jacocoTestReport/jacocoTestReport.xml").absolutePath
-            )
             property("sonar.junit.reportPaths", listOf(
                 "${buildDir}/test-results/testDebugUnitTest",
                 "${buildDir}/test-results/test"
