@@ -32,9 +32,20 @@ jobs:
           restore-keys: ${{ runner.os }}-gradle
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+      - name: Configure Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - name: Run tests and generate Jacoco report
         run: |
-          ./gradlew jacocoAggregateReport
+          for attempt in 1 2 3; do
+            ./gradlew jacocoAggregateReport && exit 0
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency resolution failed; retrying in 30 seconds..."
+              sleep 30
+            fi
+          done
+          exit 1
       - name: Lint
         run: ./gradlew lintDebug
       - name: Analyze
