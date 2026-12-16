@@ -500,7 +500,8 @@ private fun AssetCard(
 ) {
     val assetPriceState = StockPriceRepository.assetPricesStateFlow.collectAsState().value
     val priceStatus = assetPriceState.statuses.find { it.assetPrice.assetId == item.assetId }
-    val assetPrice = assetPriceApi.getAssetPrice(item.assetId)
+    val assetPrice = assetPriceState.assetPrices.find { it.assetId == item.assetId }
+        ?: assetPriceApi.getAssetPrice(item.assetId)
     val currencyFormat = NumberFormat.getCurrencyInstance().apply {
         currency = item.currency
         maximumFractionDigits = 2
