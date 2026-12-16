@@ -82,25 +82,37 @@ jobs:
       run: |
         detekt --input ${{ github.workspace }} --report sarif:${{ github.workspace }}/detekt.sarif.json
 
-    # Modifies the SARIF output produced by Detekt so that absolute URIs are relative
-    # This is so we can easily map results onto their source files
-    # This can be removed once relative URI support lands in Detekt: https://git.io/JLBbA
+    # Modifies the SARIF output produced by Detekt so that absolute URIs are relative.
+    # Detekt can fail without producing a report, so do not read a missing file.
     - name: Make artifact location URIs relative
+      if: always()
       run: |
+        report="${{ github.workspace }}/detekt.sarif.json"
+        if [ ! -s "$report" ]; then
+          echo "Detekt did not produce a SARIF report; skipping normalization."
+          exit 0
+        fi
+
         tmp_file="${{ runner.temp }}/detekt.sarif.json"
         jq \
           --arg github_workspace "${{ github.workspace }}" \
           '.runs[].results[].locations[].physicalLocation.artifactLocation.uri |= if startswith($github_workspace) then .[($github_workspace | length + 1):] else . end' \
-          "${{ github.workspace }}/detekt.sarif.json" > "$tmp_file"
-        mv "$tmp_file" "${{ github.workspace }}/detekt.sarif.json"
+          "$report" > "$tmp_file"
+        mv "$tmp_file" "$report"
 
-    # Upload results only when Detekt produced a valid SARIF document.
     - name: Validate Detekt SARIF
-      run: jq empty "${{ github.workspace }}/detekt.sarif.json"
+      if: always()
+      run: |
+        report="${{ github.workspace }}/detekt.sarif.json"
+        if [ ! -s "$report" ]; then
+          echo "No Detekt SARIF report to validate."
+          exit 0
+        fi
+        jq empty "$report"
 
-    # Uploads results to GitHub repository using the upload-sarif action
-    - uses: github/codeql-action/upload-sarif@v4
+    - name: Upload Detekt SARIF
+      if: always() && hashFiles('detekt.sarif.json') != ''
+      uses: github/codeql-action/upload-sarif@v4
       with:
-        # Path to SARIF file relative to the root of the repository
         sarif_file: ${{ github.workspace }}/detekt.sarif.json
         checkout_path: ${{ github.workspace }}
