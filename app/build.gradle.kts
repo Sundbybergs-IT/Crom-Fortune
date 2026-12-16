@@ -57,6 +57,8 @@ dependencies {
     platform(libs.composeBom)
 
     implementation(projects.core.data)
+    implementation(projects.core.database)
+    implementation(projects.data.marketdata)
     implementation(projects.data.preferences)
     implementation(projects.data.notifications)
     implementation(projects.core.ui)

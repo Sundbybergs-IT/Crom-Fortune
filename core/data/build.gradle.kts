@@ -18,7 +18,9 @@ dependencies {
     implementation(libs.kotlinxSerializationJson)
     implementation(projects.core.database)
     implementation(projects.data.notifications)
+    implementation(projects.data.marketdata)
 
+    testImplementation(projects.data.marketdata)
     testImplementation(libs.androidxTestJunit)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinxCoroutinesTest)
