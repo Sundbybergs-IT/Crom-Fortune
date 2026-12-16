@@ -34,21 +34,7 @@ jobs:
         run: chmod +x gradlew
       - name: Run tests and generate Jacoco report
         run: |
-          ./gradlew \
-            :app:jacocoTestReport \
-            :core:database:jacocoTestReport \
-            :core:ui:jacocoTestReport \
-            :data:marketdata:jacocoTestReport \
-            :data:notifications:jacocoTestReport \
-            :data:portfolio:jacocoTestReport \
-            :data:preferences:jacocoTestReport \
-            :feature:dashboard:jacocoTestReport \
-            :feature:notifications:jacocoTestReport \
-            :feature:settings:jacocoTestReport \
-            :domain:jacocoTestReport \
-            :algorithm:algorithmApi:jacocoTestReport \
-            :algorithm:algorithmCore:jacocoTestReport \
-            :algorithm:cromFortuneV1:jacocoTestReport
+          ./gradlew jacocoAggregateReport
       - name: Lint
         run: ./gradlew lintDebug
       - name: Analyze

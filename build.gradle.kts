@@ -14,6 +14,7 @@ plugins {
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.serialization)
     alias(libs.plugins.sonarqube)
+    id("jacoco")
 }
 
 val baseVersionName = "1.0.11"
@@ -38,6 +39,44 @@ allprojects {
 
 }
 
+val jacocoAggregateReport = tasks.register<JacocoReport>("jacocoAggregateReport") {
+    group = "Reporting"
+    description = "Generate the aggregate JaCoCo XML report for SonarCloud"
+    reports {
+        xml.required.set(true)
+        xml.outputLocation.set(layout.buildDirectory.file("reports/jacoco/aggregate/jacoco.xml"))
+        html.required.set(false)
+        csv.required.set(false)
+    }
+}
+
+gradle.projectsEvaluated {
+    val jacocoProjects = subprojects.filter { it.plugins.hasPlugin("jacoco") }
+    jacocoAggregateReport.configure {
+        dependsOn(jacocoProjects.map { it.tasks.named("jacocoTestReport") })
+        sourceDirectories.setFrom(jacocoProjects.flatMap { project ->
+            listOf(project.file("src/main/kotlin"), project.file("src/main/java"))
+                .filter(File::isDirectory)
+        })
+        classDirectories.setFrom(jacocoProjects.map { project ->
+            project.fileTree(project.layout.buildDirectory) {
+                include(
+                    "classes/kotlin/main/**/*.class",
+                    "intermediates/javac/debug/classes/**/*.class",
+                    "tmp/kotlin-classes/debug/**/*.class",
+                    "intermediates/kotlin-classes/debug/**/*.class",
+                    "intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes/**/*.class"
+                )
+            }
+        })
+        executionData.setFrom(jacocoProjects.map { project ->
+            project.fileTree(project.layout.buildDirectory) {
+                include("**/*.exec", "**/*.ec")
+            }
+        })
+    }
+}
+
 subprojects {
 
     sonar {
@@ -56,9 +95,21 @@ subprojects {
             if (testDirectories.isNotEmpty()) {
                 property("sonar.tests", testDirectories)
             }
-            property("sonar.java.binaries", "${buildDir}/classes/kotlin/main,${buildDir}/intermediates/javac/debug/classes,${buildDir}/tmp/kotlin-classes/debug,${buildDir}/intermediates/kotlin-classes/debug,${buildDir}/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")
-            property("sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/jacocoTestReport/jacocoTestReport.xml")
-            property("sonar.junit.reportPaths", "${buildDir}/test-results/testDebugUnitTest,${buildDir}/test-results/test")
+            property("sonar.java.binaries", listOf(
+                "${buildDir}/classes/kotlin/main",
+                "${buildDir}/intermediates/javac/debug/classes",
+                "${buildDir}/tmp/kotlin-classes/debug",
+                "${buildDir}/intermediates/kotlin-classes/debug",
+                "${buildDir}/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"
+            ).joinToString(","))
+            property(
+                "sonar.coverage.jacoco.xmlReportPaths",
+                file("${buildDir}/reports/jacoco/jacocoTestReport/jacocoTestReport.xml").absolutePath
+            )
+            property("sonar.junit.reportPaths", listOf(
+                "${buildDir}/test-results/testDebugUnitTest",
+                "${buildDir}/test-results/test"
+            ).joinToString(","))
         }
 
     }
@@ -81,6 +132,7 @@ sonar {
         property("sonar.coverage.exclusions", "**/build.gradle.kts,**/R.class,**/R\$*.class,**/BuildConfig.*,**/Manifest*.*,**/BR.class,**/DataBinderMapperImpl.class,**/DataBindingInfo.class,**/databinding/*Binding.class")
         property("sonar.qualitygate.wait", "true")
         property("sonar.java.coveragePlugin", "jacoco")
+        property("sonar.coverage.jacoco.xmlReportPaths", "${layout.buildDirectory.get().asFile.absolutePath}/reports/jacoco/aggregate/jacoco.xml")
     }
 
 }
