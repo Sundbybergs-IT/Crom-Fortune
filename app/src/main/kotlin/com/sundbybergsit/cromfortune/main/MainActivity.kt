@@ -19,7 +19,9 @@ import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.sundbybergsit.cromfortune.main.navigation.AppNavigation
-import com.sundbybergsit.cromfortune.main.stocks.AssetTransactionRepository
+import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
+import com.sundbybergsit.cromfortune.data.portfolio.Taggable
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.AssetTransactionRepository
 import com.sundbybergsit.cromfortune.main.theme.AppTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

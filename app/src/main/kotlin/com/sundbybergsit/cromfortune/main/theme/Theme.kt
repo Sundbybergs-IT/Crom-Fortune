@@ -6,7 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import com.sundbybergsit.cromfortune.main.settings.ThemeSettingsRepository
+import com.sundbybergsit.cromfortune.data.preferences.ThemeSettingsRepository
 
 private val LightColors = lightColorScheme(
     primary = md_theme_light_primary,

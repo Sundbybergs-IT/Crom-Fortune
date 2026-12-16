@@ -1,7 +1,7 @@
 package com.sundbybergsit.cromfortune.main
 
-import com.sundbybergsit.cromfortune.main.currencies.CurrencyRateRepository
-import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
+import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
+import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement

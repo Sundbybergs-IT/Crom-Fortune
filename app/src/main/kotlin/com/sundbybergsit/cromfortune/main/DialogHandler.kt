@@ -1,14 +1,12 @@
 package com.sundbybergsit.cromfortune.main
 
-import android.content.Context
 import android.util.Log
 import com.sundbybergsit.cromfortune.domain.AssetCatalog
 import com.sundbybergsit.cromfortune.domain.AssetEvent
 import com.sundbybergsit.cromfortune.domain.AssetType
 import com.sundbybergsit.cromfortune.domain.StockEvent
-import com.sundbybergsit.cromfortune.main.settings.StockRetrievalSettings
+import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
 import com.sundbybergsit.cromfortune.main.ui.home.PortfolioItem
-import com.sundbybergsit.cromfortune.main.ui.home.view.StockRemoveClickListener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

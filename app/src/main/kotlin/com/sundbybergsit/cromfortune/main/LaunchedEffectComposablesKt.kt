@@ -19,9 +19,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.TextFieldValue
 import com.sundbybergsit.cromfortune.domain.AssetCatalog
-import com.sundbybergsit.cromfortune.main.settings.StockRetrievalSettings
-import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
-import com.sundbybergsit.cromfortune.main.ui.dashboard.DashboardViewModel
+import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
+import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 

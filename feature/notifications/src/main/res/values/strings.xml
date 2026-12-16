@@ -1,0 +1,7 @@
+<resources>
+    <string name="action_delete">Delete</string>
+    <string name="notifications_old_title">Old Notifications</string>
+    <string name="notifications_new_title">Current Notifications</string>
+    <string name="notifications_empty">There are no notifications</string>
+    <string name="notifications_title">Notifications</string>
+</resources>

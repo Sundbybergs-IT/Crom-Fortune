@@ -36,8 +36,14 @@ jobs:
         run: |
           ./gradlew \
             :app:jacocoTestReport \
-            :core:data:jacocoTestReport \
+            :core:database:jacocoTestReport \
             :core:ui:jacocoTestReport \
+            :data:marketdata:jacocoTestReport \
+            :data:notifications:jacocoTestReport \
+            :data:portfolio:jacocoTestReport \
+            :data:preferences:jacocoTestReport \
+            :feature:dashboard:jacocoTestReport \
+            :feature:notifications:jacocoTestReport \
             :feature:settings:jacocoTestReport \
             :domain:jacocoTestReport \
             :algorithm:algorithmApi:jacocoTestReport \

@@ -52,7 +52,7 @@ import com.sundbybergsit.cromfortune.domain.AssetCatalog
 import com.sundbybergsit.cromfortune.domain.AssetType
 import com.sundbybergsit.cromfortune.domain.StockSplit
 import com.sundbybergsit.cromfortune.main.LoadValueFromParameterLaunchedEffect
-import com.sundbybergsit.cromfortune.main.PortfolioRepository
+import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
 import com.sundbybergsit.cromfortune.main.R
 import com.sundbybergsit.cromfortune.main.contentDescription
 import java.text.SimpleDateFormat

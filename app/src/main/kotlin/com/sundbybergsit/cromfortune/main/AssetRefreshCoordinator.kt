@@ -2,8 +2,9 @@ package com.sundbybergsit.cromfortune.main
 
 import android.content.Context
 import com.sundbybergsit.cromfortune.domain.AssetCatalog
-import com.sundbybergsit.cromfortune.main.settings.StockRetrievalSettings
-import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
+import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
+import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
+import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import java.time.Duration
 import java.time.Instant
 

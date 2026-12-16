@@ -121,38 +121,40 @@ import com.sundbybergsit.cromfortune.feature.settings.Settings
 import com.sundbybergsit.cromfortune.main.AssetRefreshScheduler
 import com.sundbybergsit.cromfortune.main.BuildConfig
 import com.sundbybergsit.cromfortune.main.DialogHandler
-import com.sundbybergsit.cromfortune.main.PortfolioRepository
+import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
 import com.sundbybergsit.cromfortune.main.R
 import com.sundbybergsit.cromfortune.main.ShowSnackbarLaunchedEffect
 import com.sundbybergsit.cromfortune.main.UpdateTimePickerLaunchedEffect
 import com.sundbybergsit.cromfortune.main.activityBoundViewModel
 import com.sundbybergsit.cromfortune.main.contentDescription
-import com.sundbybergsit.cromfortune.main.currencies.CurrencyRateRepository
-import com.sundbybergsit.cromfortune.main.notes.AssetNoteRepository
-import com.sundbybergsit.cromfortune.main.notes.MAX_ASSET_NOTE_LENGTH
-import com.sundbybergsit.cromfortune.main.settings.StockRetrievalSettings
-import com.sundbybergsit.cromfortune.main.stocks.AssetTransactionRepository
-import com.sundbybergsit.cromfortune.main.stocks.AvanzaCsvImporter
-import com.sundbybergsit.cromfortune.main.stocks.ChronologicalBalanceValidator
-import com.sundbybergsit.cromfortune.main.stocks.ImportResult
-import com.sundbybergsit.cromfortune.main.stocks.MontroseCsvImporter
-import com.sundbybergsit.cromfortune.main.stocks.StockOrderRepository
-import com.sundbybergsit.cromfortune.main.stocks.StockSplitRepository
+import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
+import com.sundbybergsit.cromfortune.data.portfolio.notes.AssetNoteRepository
+import com.sundbybergsit.cromfortune.data.portfolio.notes.MAX_ASSET_NOTE_LENGTH
+import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.AssetTransactionRepository
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.AvanzaCsvImporter
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.ChronologicalBalanceValidator
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.ImportResult
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.MontroseCsvImporter
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.StockOrderRepository
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.StockSplitRepository
 import com.sundbybergsit.cromfortune.main.theme.AppTheme
 import com.sundbybergsit.cromfortune.main.ui.DayPicker
 import com.sundbybergsit.cromfortune.main.ui.PortfolioAddAlertDialog
 import com.sundbybergsit.cromfortune.main.ui.RegisterAssetTransactionDialog
 import com.sundbybergsit.cromfortune.main.ui.RegisterSplitStockAlertDialog
-import com.sundbybergsit.cromfortune.main.ui.dashboard.Dashboard
-import com.sundbybergsit.cromfortune.main.ui.dashboard.DashboardViewModel
-import com.sundbybergsit.cromfortune.main.ui.dashboard.DashboardViewModelFactory
+import com.sundbybergsit.cromfortune.feature.dashboard.Dashboard
+import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioItem
+import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioState
+import com.sundbybergsit.cromfortune.feature.dashboard.DashboardViewModel
+import com.sundbybergsit.cromfortune.feature.dashboard.DashboardViewModelFactory
 import com.sundbybergsit.cromfortune.main.ui.home.Home
 import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModel
 import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModelFactory
 import com.sundbybergsit.cromfortune.main.ui.home.view.OpinionatedStockOrderWrapper
-import com.sundbybergsit.cromfortune.main.ui.notifications.Notifications
-import com.sundbybergsit.cromfortune.main.ui.notifications.NotificationsViewModel
-import com.sundbybergsit.cromfortune.main.ui.notifications.NotificationsViewModelFactory
+import com.sundbybergsit.cromfortune.feature.notifications.Notifications
+import com.sundbybergsit.cromfortune.feature.notifications.NotificationsViewModel
+import com.sundbybergsit.cromfortune.feature.notifications.NotificationsViewModelFactory
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.DateFormat
@@ -232,7 +234,16 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                 val homeViewModel: HomeViewModel by activityBoundViewModel(factoryProducer = {
                     HomeViewModelFactory(portfolioRepository = portfolioRepository)
                 })
-                Dashboard(viewModel = dashboardViewModel, homeViewModel = homeViewModel)
+                val portfolios = homeViewModel.portfoliosStateFlow.collectAsState().value
+                Dashboard(
+                    viewModel = dashboardViewModel,
+                    portfolioState = DashboardPortfolioState(
+                        items = portfolios[com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository.DEFAULT_PORTFOLIO_NAME]
+                            ?.items.orEmpty().map { DashboardPortfolioItem(it.assetId, it.currency, it.quantity) },
+                        cromCreditSek = portfolios[com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository.CROM_PORTFOLIO_NAME]
+                            ?.cromCreditSek
+                    )
+                )
             }
 
             entry<Transactions> {

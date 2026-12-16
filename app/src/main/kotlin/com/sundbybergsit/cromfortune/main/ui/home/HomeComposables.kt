@@ -90,10 +90,10 @@ import com.sundbybergsit.cromfortune.main.BuildConfig
 import com.sundbybergsit.cromfortune.main.DialogHandler
 import com.sundbybergsit.cromfortune.main.LeafScreen
 import com.sundbybergsit.cromfortune.main.R
-import com.sundbybergsit.cromfortune.main.currencies.CurrencyRateRepository
-import com.sundbybergsit.cromfortune.main.notes.AssetNoteRepository
-import com.sundbybergsit.cromfortune.main.settings.StockMuteSettingsRepository
-import com.sundbybergsit.cromfortune.main.stocks.StockPriceRepository
+import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
+import com.sundbybergsit.cromfortune.data.portfolio.notes.AssetNoteRepository
+import com.sundbybergsit.cromfortune.data.preferences.StockMuteSettingsRepository
+import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import com.sundbybergsit.cromfortune.main.theme.Loss
 import com.sundbybergsit.cromfortune.main.theme.Profit
 import kotlinx.coroutines.launch

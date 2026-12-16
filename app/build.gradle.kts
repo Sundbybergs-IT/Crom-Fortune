@@ -56,9 +56,15 @@ dependencies {
 
     platform(libs.composeBom)
 
-    implementation(projects.core.data)
+    implementation(projects.data.portfolio)
+    implementation(projects.core.database)
+    implementation(projects.data.marketdata)
+    implementation(projects.data.preferences)
+    implementation(projects.data.notifications)
     implementation(projects.core.ui)
+    implementation(projects.feature.dashboard)
     implementation(projects.feature.settings)
+    implementation(projects.feature.notifications)
     implementation(projects.algorithm.algorithmApi)
     implementation(projects.algorithm.algorithmCore)
     implementation(projects.algorithm.cromFortuneV1)
