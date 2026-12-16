@@ -1,4 +1,4 @@
-package com.sundbybergsit.cromfortune.main.ui.dashboard
+package com.sundbybergsit.cromfortune.feature.dashboard
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing

@@ -1,0 +1,7 @@
+<resources>
+    <string name="dashboard_title">Instrumentbräda</string>
+    <plurals name="dashboard_croms_will_message">
+        <item quantity="one">Du följer Croms vilja till en fjuttig procent</item>
+        <item quantity="other">Du följer Croms vilja till %1$s\%%</item>
+    </plurals>
+</resources>

@@ -21,7 +21,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.sundbybergsit.cromfortune.domain.AssetCatalog
 import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
 import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
-import com.sundbybergsit.cromfortune.main.ui.dashboard.DashboardViewModel
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 

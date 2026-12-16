@@ -1,4 +1,4 @@
-package com.sundbybergsit.cromfortune.main.ui.dashboard
+package com.sundbybergsit.cromfortune.feature.dashboard
 
 import android.content.Context
 import android.util.Log
@@ -10,8 +10,7 @@ import com.sundbybergsit.cromfortune.domain.AssetType
 import com.sundbybergsit.cromfortune.domain.StockEvent
 import com.sundbybergsit.cromfortune.domain.StockEventApi
 import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
-import com.sundbybergsit.cromfortune.main.R
-import com.sundbybergsit.cromfortune.main.TAG
+import com.sundbybergsit.cromfortune.feature.dashboard.R
 import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
 import com.sundbybergsit.cromfortune.data.portfolio.stocks.AssetEventRepository
 import com.sundbybergsit.cromfortune.data.portfolio.stocks.StockEventRepository
@@ -40,7 +39,7 @@ class DashboardViewModel : ViewModel() {
     val aiCromMood: StateFlow<AiCromMood> = _aiCromMood
 
     fun refresh(context: Context, timestamp: Instant) {
-        Log.i(TAG, "refresh($timestamp)")
+        Log.i("DashboardViewModel", "refresh($timestamp)")
         if (!timestamp.isBefore(lastUpdated)) {
             lastUpdated = timestamp
             viewModelScope.launch {
@@ -69,7 +68,7 @@ class DashboardViewModel : ViewModel() {
                 updatePortfolioSummary(context)
             }
         } else {
-            Log.w(TAG, "Ignoring old data...")
+            Log.w("DashboardViewModel", "Ignoring old data...")
         }
     }
 

@@ -1,4 +1,4 @@
-package com.sundbybergsit.cromfortune.main.ui.dashboard
+package com.sundbybergsit.cromfortune.feature.dashboard
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -8,12 +8,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sundbybergsit.cromfortune.domain.AssetPrice
-import com.sundbybergsit.cromfortune.domain.AssetType
 import com.sundbybergsit.cromfortune.domain.currencies.CurrencyRate
-import com.sundbybergsit.cromfortune.main.CromTestRule
 import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
 import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
-import com.sundbybergsit.cromfortune.main.ui.home.PortfolioItem
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -25,9 +22,6 @@ import java.util.Currency
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [Config.OLDEST_SDK])
 class DashboardComposablesTest {
-    @get:Rule
-    val cromTestRule = CromTestRule()
-
     @get:Rule
     val composeTestRule = createComposeRule()
 
@@ -82,14 +76,9 @@ class DashboardComposablesTest {
         composeTestRule.onNodeWithContentDescription("matching his expression", substring = true).assertIsDisplayed()
     }
 
-    private fun item(quantity: String) = PortfolioItem(
+    private fun item(quantity: String) = DashboardPortfolioItem(
         assetId = "stock:TEST",
-        assetType = AssetType.STOCK,
-        symbol = "TEST",
-        displayName = "Test",
         currency = Currency.getInstance("USD"),
-        quantity = BigDecimal(quantity),
-        acquisitionValue = BigDecimal.ONE,
-        profitCalculator = { BigDecimal.ZERO }
+        quantity = BigDecimal(quantity)
     )
 }

@@ -143,9 +143,11 @@ import com.sundbybergsit.cromfortune.main.ui.DayPicker
 import com.sundbybergsit.cromfortune.main.ui.PortfolioAddAlertDialog
 import com.sundbybergsit.cromfortune.main.ui.RegisterAssetTransactionDialog
 import com.sundbybergsit.cromfortune.main.ui.RegisterSplitStockAlertDialog
-import com.sundbybergsit.cromfortune.main.ui.dashboard.Dashboard
-import com.sundbybergsit.cromfortune.main.ui.dashboard.DashboardViewModel
-import com.sundbybergsit.cromfortune.main.ui.dashboard.DashboardViewModelFactory
+import com.sundbybergsit.cromfortune.feature.dashboard.Dashboard
+import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioItem
+import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioState
+import com.sundbybergsit.cromfortune.feature.dashboard.DashboardViewModel
+import com.sundbybergsit.cromfortune.feature.dashboard.DashboardViewModelFactory
 import com.sundbybergsit.cromfortune.main.ui.home.Home
 import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModel
 import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModelFactory
@@ -232,7 +234,16 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                 val homeViewModel: HomeViewModel by activityBoundViewModel(factoryProducer = {
                     HomeViewModelFactory(portfolioRepository = portfolioRepository)
                 })
-                Dashboard(viewModel = dashboardViewModel, homeViewModel = homeViewModel)
+                val portfolios = homeViewModel.portfoliosStateFlow.collectAsState().value
+                Dashboard(
+                    viewModel = dashboardViewModel,
+                    portfolioState = DashboardPortfolioState(
+                        items = portfolios[com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository.DEFAULT_PORTFOLIO_NAME]
+                            ?.items.orEmpty().map { DashboardPortfolioItem(it.assetId, it.currency, it.quantity) },
+                        cromCreditSek = portfolios[com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository.CROM_PORTFOLIO_NAME]
+                            ?.cromCreditSek
+                    )
+                )
             }
 
             entry<Transactions> {
