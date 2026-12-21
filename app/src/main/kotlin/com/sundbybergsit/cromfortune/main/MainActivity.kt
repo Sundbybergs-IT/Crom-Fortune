@@ -92,9 +92,13 @@ class MainActivity : ComponentActivity(), Taggable {
                     showUpdateReadySnack()
                 }
 
+                appUpdateInfo.installStatus() == InstallStatus.DOWNLOADING -> {
+                    // Flexible updates continue in the background; do not reopen the consent dialog.
+                }
+
                 appUpdateInfo.updateAvailability() ==
                     UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
-                    startFlexibleUpdate(appUpdateInfo)
+                    // The flexible download is already in progress; the listener will report when it is ready.
                 }
 
                 appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
