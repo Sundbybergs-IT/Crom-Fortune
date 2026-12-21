@@ -9,14 +9,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,6 +62,7 @@ fun CromChatScreen(
     val welcomeMessage = stringResource(R.string.dashboard_crom_chat_welcome)
     val userLabel = stringResource(R.string.dashboard_crom_chat_user)
     val assistantLabel = stringResource(R.string.dashboard_crom_chat_assistant)
+    val aiSetupMessage = stringResource(R.string.dashboard_crom_chat_setup_required)
     var input by remember { mutableStateOf("") }
     var messages by remember { mutableStateOf(listOf(AiMessage("assistant", welcomeMessage))) }
     var isSending by remember { mutableStateOf(false) }
@@ -108,7 +114,14 @@ fun CromChatScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.dashboard_crom_chat_title)) },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.dashboard_crom_chat_back)) } }
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.dashboard_crom_chat_back)
+                        )
+                    }
+                }
             )
         },
         bottomBar = {
@@ -145,18 +158,34 @@ fun CromChatScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 180.dp, max = 180.dp),
+                    .heightIn(min = 220.dp, max = 220.dp),
                 contentAlignment = Alignment.Center
             ) {
-                AiCrom(Modifier.size(180.dp), AiCromMood.Neutral, false)
+                AiCrom(
+                    modifier = Modifier
+                        .width(180.dp)
+                        .heightIn(min = 220.dp, max = 220.dp),
+                    mood = AiCromMood.Neutral,
+                    userPortfolioIsWorthMore = false
+                )
             }
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(messages) { message ->
                     val label = if (message.role == "user") userLabel else assistantLabel
-                    Text("$label: ${message.content}")
+                    Text(
+                        text = "$label: ${message.content}",
+                        color = if (message.role == "assistant") {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
+                    )
                 }
             }
             errorMessage?.let { Text(it) }
+            if (client == null || token == null) {
+                Text(aiSetupMessage, color = MaterialTheme.colorScheme.error)
+            }
             if (isSending) CircularProgressIndicator()
         }
     }

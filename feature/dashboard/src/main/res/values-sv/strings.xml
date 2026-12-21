@@ -9,6 +9,7 @@
     <string name="dashboard_crom_chat_send">Skicka</string>
     <string name="dashboard_crom_chat_cancel">Avbryt</string>
     <string name="dashboard_crom_chat_unavailable">Crom är inte tillgänglig just nu.</string>
+    <string name="dashboard_crom_chat_setup_required">Crom behöver en AI-leverantör och API-nyckel. Konfigurera dem i Inställningar → AI.</string>
     <string name="dashboard_crom_chat_unavailable_details">Kontrollera vald leverantör, API-nyckel, nätverksanslutning och API-åtkomst.</string>
     <plurals name="dashboard_croms_will_message">
         <item quantity="zero">Du följer inte Croms vilja alls!</item>

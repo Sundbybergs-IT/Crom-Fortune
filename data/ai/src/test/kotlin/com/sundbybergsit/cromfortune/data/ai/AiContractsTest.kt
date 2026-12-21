@@ -10,6 +10,7 @@ class AiContractsTest {
         assertTrue(CROM_SYSTEM_PROMPT.contains("read-only-verktyg"))
         assertTrue(CROM_SYSTEM_PROMPT.contains("API-token"))
         assertTrue(CROM_SYSTEM_PROMPT.contains("stoisk grottmänniska"))
+        assertTrue(CROM_SYSTEM_PROMPT.contains("Kalla dig aldrig \"assistant\""))
     }
 
     @Test

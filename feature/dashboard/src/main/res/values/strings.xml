@@ -9,6 +9,7 @@
     <string name="dashboard_crom_chat_send">Send</string>
     <string name="dashboard_crom_chat_cancel">Cancel</string>
     <string name="dashboard_crom_chat_unavailable">Crom is unavailable right now.</string>
+    <string name="dashboard_crom_chat_setup_required">Crom needs an AI provider and API key. Configure them in Settings → AI.</string>
     <string name="dashboard_crom_chat_unavailable_details">Check your provider, API key, network connection, and API access.</string>
     <plurals name="dashboard_croms_will_message">
         <item quantity="zero">You don\'t follow the will of Crom at all!</item>
