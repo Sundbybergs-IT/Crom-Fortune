@@ -18,9 +18,13 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.data.notifications)
     implementation(projects.data.marketdata)
+    implementation(projects.algorithm.algorithmApi)
+    implementation(projects.algorithm.algorithmCore)
+    implementation(projects.algorithm.cromFortuneV1)
 
     testImplementation(libs.androidxTestJunit)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinxCoroutinesTest)
     testImplementation(libs.robolectric)
 }
+

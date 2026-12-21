@@ -57,7 +57,6 @@ dependencies {
     platform(libs.composeBom)
 
     implementation(projects.data.portfolio)
-    implementation(projects.core.database)
     implementation(projects.data.marketdata)
     implementation(projects.data.ai)
     implementation(projects.data.preferences)
@@ -98,6 +97,7 @@ dependencies {
 
     debugImplementation(libs.uiTestManifest)
 
+    testImplementation(projects.core.database)
     testImplementation(libs.androidxComposeUiTestJunit)
     testImplementation(libs.androidxTestJunit)
     testImplementation(libs.androidxWorkTesting)

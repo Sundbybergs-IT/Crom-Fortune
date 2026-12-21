@@ -209,6 +209,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
     var currentTabRoute by rememberSaveable { mutableStateOf(Home.toRoute()) }
     val currentTab = currentTabRoute.toNavKey()
     val currentBackStack = backStacks[currentTab]!!
+    val portfolioScreenStates = portfolioScreenStates(portfolioRepository)
 
     val onNavigate: (NavKey) -> Unit = { key ->
         currentBackStack.add(key)
@@ -251,17 +252,13 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
 
             entry<Dashboard> {
                 val dashboardViewModel: DashboardViewModel by activityBoundViewModel(factoryProducer = { DashboardViewModelFactory() })
-                val homeViewModel: HomeViewModel by activityBoundViewModel(factoryProducer = {
-                    HomeViewModelFactory(portfolioRepository = portfolioRepository)
-                })
-                val portfolios = homeViewModel.portfoliosStateFlow.collectAsState().value
                 Dashboard(
                     onCromClick = { dashboardBackStack.add(CromChat) },
                     viewModel = dashboardViewModel,
                     portfolioState = DashboardPortfolioState(
-                        items = portfolios[PortfolioRepository.DEFAULT_PORTFOLIO_NAME]
+                        items = portfolioScreenStates[PortfolioRepository.DEFAULT_PORTFOLIO_NAME]
                             ?.items.orEmpty().map { DashboardPortfolioItem(it.assetId, it.currency, it.quantity) },
-                        cromCreditSek = portfolios[PortfolioRepository.CROM_PORTFOLIO_NAME]
+                        cromCreditSek = portfolioScreenStates[PortfolioRepository.CROM_PORTFOLIO_NAME]
                             ?.cromCreditSek
                     )
                 )
@@ -303,10 +300,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
             }
 
             entry<Transactions> {
-                val homeViewModel: HomeViewModel by activityBoundViewModel(factoryProducer = {
-                    HomeViewModelFactory(portfolioRepository = portfolioRepository)
-                })
-                TransactionsScreen(viewModel = homeViewModel)
+                TransactionsScreen(portfolios = portfolioScreenStates)
             }
 
             entry<Notifications> {

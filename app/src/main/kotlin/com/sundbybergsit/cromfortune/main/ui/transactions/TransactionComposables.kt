@@ -16,8 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -28,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import com.sundbybergsit.cromfortune.domain.TransactionAction
 import com.sundbybergsit.cromfortune.main.R
-import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModel
+import com.sundbybergsit.cromfortune.data.portfolio.screen.PortfolioScreenState
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -47,7 +45,7 @@ internal data class PortfolioTransactionRow(
 )
 
 internal fun transactionRows(
-    portfolios: Map<String, HomeViewModel.ViewState>
+    portfolios: Map<String, PortfolioScreenState>
 ): List<PortfolioTransactionRow> = portfolios.flatMap { (portfolioName, state) ->
     state.items.flatMap { item ->
         val assetTransactions = item.assetEvents.mapNotNull { event -> event.transaction }.map { transaction ->
@@ -84,8 +82,9 @@ internal fun transactionRows(
 }.sortedByDescending(PortfolioTransactionRow::dateInMillis)
 
 @Composable
-fun Transactions(viewModel: HomeViewModel) {
-    val portfolios by viewModel.portfoliosStateFlow.collectAsState()
+fun Transactions(
+    portfolios: Map<String, PortfolioScreenState>,
+) {
     val rows = transactionRows(portfolios)
     val configuration = LocalConfiguration.current
     val locale = ConfigurationCompat.getLocales(configuration)[0]

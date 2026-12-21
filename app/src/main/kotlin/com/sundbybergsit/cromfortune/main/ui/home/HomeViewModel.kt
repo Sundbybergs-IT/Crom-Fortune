@@ -16,6 +16,9 @@ import com.sundbybergsit.cromfortune.domain.StockEventApi
 import com.sundbybergsit.cromfortune.domain.StockOrder
 import com.sundbybergsit.cromfortune.domain.StockPrice
 import com.sundbybergsit.cromfortune.main.ui.home.view.OpinionatedStockOrderWrapper
+import com.sundbybergsit.cromfortune.data.portfolio.screen.SimulatedCashWallet
+import com.sundbybergsit.cromfortune.data.portfolio.screen.applyNotificationForRecommendedEvent
+import com.sundbybergsit.cromfortune.data.portfolio.screen.applyStockOrderForRecommendedEvent
 import com.sundbybergsit.cromfortune.domain.StockOrderAggregate
 import com.sundbybergsit.cromfortune.domain.StockOrderApi
 import com.sundbybergsit.cromfortune.domain.StockSplit
