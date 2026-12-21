@@ -88,6 +88,7 @@ fun CromChatScreen(
                     val previousQuestion = messages.dropLast(1).lastOrNull { it.role == "user" }?.content.orEmpty()
                     val combinedQuestion = "$previousQuestion $question"
                     val localIntent = runCatching { localClassifier.classify(combinedQuestion) }.getOrNull()
+                    android.util.Log.i("CromChat", "Intent source=${if (localIntent != null) "GEMINI_NANO" else "KOTLIN_FALLBACK"}")
                     val localQuery = localIntent
                         ?.takeIf { it.assetSymbol != null && it.atTimeMillis != null }
                     val decision = if (localQuery?.intent == com.sundbybergsit.cromfortune.data.ai.CromIntent.HISTORICAL_DECISION) {

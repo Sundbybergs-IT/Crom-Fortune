@@ -15,7 +15,7 @@ dependencies {
     implementation(projects.data.portfolio)
     implementation(projects.domain)
     implementation(libs.kotlinxCoroutinesCore)
-    implementation(libs.litertLm)
+    implementation(libs.genaiPrompt)
 
     testImplementation(libs.androidxTestJunit)
     testImplementation(libs.junit)

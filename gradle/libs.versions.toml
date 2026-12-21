@@ -19,6 +19,7 @@ androidx-work = "2.12.0"
 coil = "3.7.0"
 firebase-bom = "35.3.0"
 firebase-crashlytics-plugin = "3.0.8"
+google-mlkit-genaiprompt = "1.0.0"
 google-play-appupdate = "2.1.0"
 google-play-review = "2.0.2"
 google-services-plugin = "4.6.0"
@@ -33,7 +34,6 @@ robolectric = "4.18.1"
 room = "2.8.5"
 sonarqube = "7.6.0.18749"
 yahooFinance = "3.17.0"
-litertLm = "0.18.0"
 
 [libraries]
 androidxActivityCompose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
@@ -62,6 +62,7 @@ coilCompose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coilNetworkOkhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 #noinspection UnusedVersionCatalogEntry
 firebaseBom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+genaiPrompt = { module = "com.google.mlkit:genai-prompt", version.ref = "google-mlkit-genaiprompt" }
 googlePlayAppUpdate = { module = "com.google.android.play:app-update", version.ref = "google-play-appupdate" }
 googlePlayAppUpdateKtx = { module = "com.google.android.play:app-update-ktx", version.ref = "google-play-appupdate" }
 googlePlayReview = { module = "com.google.android.play:review-ktx", version.ref = "google-play-review" }
@@ -87,7 +88,6 @@ roomTesting = { module = "androidx.room:room-testing", version.ref = "room" }
 uiTestManifest = { module = "androidx.compose.ui:ui-test-manifest" }
 uiTooling = { module = "androidx.compose.ui:ui-tooling" }
 yahooFinance = { module = "com.yahoofinance-api:YahooFinanceAPI", version.ref = "yahooFinance" }
-litertLm = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litertLm" }
 
 [bundles]
 compose = [
