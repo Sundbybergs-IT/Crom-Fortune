@@ -10,8 +10,8 @@ data class CromPriceQuestion(val assetSymbol: String, val atTimeMillis: Long, va
 
 fun parseCromPriceQuestion(question: String, today: LocalDate = LocalDate.now(ZoneId.systemDefault())): CromPriceQuestion? {
     val text = question.lowercase(Locale.ROOT)
-    val asksBuy = text.contains("köp") || text.contains("köpa")
-    val asksSell = text.contains("sälj") || text.contains("sälja")
+    val asksBuy = text.contains("köp") || text.contains("köpa") || text.contains("köper") || text.contains("köpte")
+    val asksSell = text.contains("sälj") || text.contains("sälja") || text.contains("säljer") || text.contains("sålde")
     if (!asksBuy && !asksSell) return null
     val normalized = text.replace("å", "a").replace("ä", "a").replace("ö", "o")
     val asset = AssetCatalog.assets.firstOrNull { asset ->

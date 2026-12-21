@@ -11,7 +11,10 @@ data class CromBuyPriceExplanation(
     val currentPrice: Double,
     val requiredPriceAtMost: Double?,
     val reason: String
-)
+) {
+    val formattedRequiredPriceAtMost: String
+        get() = requiredPriceAtMost?.let { "%.2f".format(java.util.Locale.ROOT, it) } ?: "okänd"
+}
 
 fun CromFortuneV1RecommendationAlgorithm.explainRequiredBuyPrice(
     stockPrice: StockPrice,

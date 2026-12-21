@@ -103,8 +103,12 @@ fun CromToolResult.toPromptContext(): String = when (this) {
         }
     }
 
-    is CromToolResult.BuyPrice -> "Köpgräns för ${value.assetSymbol}: högst ${value.requiredPriceAtMost ?: "okänd"}. ${value.reason}"
-    is CromToolResult.SellPrice -> "Säljgräns för ${value.assetSymbol}: minst ${value.requiredPriceAtLeast ?: "okänd"}. ${value.reason}"
+    is CromToolResult.BuyPrice -> "Köpgräns för ${value.assetSymbol}: högst ${value.formattedRequiredPriceAtMost} SEK. ${value.reason}"
+    is CromToolResult.SellPrice -> when (value.status) {
+        com.sundbybergsit.cromfortune.algorithm.cromfortunev1.SellPriceStatus.NO_HOLDING -> "Ingen säljkurs för ${value.assetSymbol}: Crom har ingen nettokvantitet att sälja. ${value.reason}"
+        com.sundbybergsit.cromfortune.algorithm.cromfortunev1.SellPriceStatus.NO_THRESHOLD_FOUND -> "Ingen säljkurs hittades för ${value.assetSymbol} med nuvarande regler och historik. ${value.reason}"
+        else -> "Säljgräns för ${value.assetSymbol}: minst ${value.requiredPriceAtLeast?.let { "%.2f".format(java.util.Locale.ROOT, it) } ?: "okänd"} SEK. ${value.reason}"
+    }
 
     is CromToolResult.Decision -> buildString {
         appendLine("OBLIGATORISK BESLUTSREKONSTRUKTION:")

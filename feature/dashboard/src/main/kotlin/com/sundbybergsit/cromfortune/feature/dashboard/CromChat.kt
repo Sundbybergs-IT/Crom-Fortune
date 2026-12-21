@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +70,11 @@ fun CromChatScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var requestJob by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val localClassifier = remember { com.sundbybergsit.cromfortune.data.ai.LocalCromIntentClassifier(context) }
+    DisposableEffect(localClassifier) {
+        onDispose { localClassifier.close() }
+    }
     fun sendQuestion() {
         val question = input.trim()
         if (question.isEmpty() || client == null || token == null || isSending) return
@@ -81,8 +87,24 @@ fun CromChatScreen(
                 withContext(Dispatchers.IO) {
                     val previousQuestion = messages.dropLast(1).lastOrNull { it.role == "user" }?.content.orEmpty()
                     val combinedQuestion = "$previousQuestion $question"
-                    val decision = parseCromDecisionQuestion(combinedQuestion)
-                    val priceQuestion = parseCromPriceQuestion(combinedQuestion)
+                    val localIntent = runCatching { localClassifier.classify(combinedQuestion) }.getOrNull()
+                    val localQuery = localIntent
+                        ?.takeIf { it.assetSymbol != null && it.atTimeMillis != null }
+                    val decision = if (localQuery?.intent == com.sundbybergsit.cromfortune.data.ai.CromIntent.HISTORICAL_DECISION) {
+                        com.sundbybergsit.cromfortune.data.ai.CromDecisionQuestion(
+                            assetSymbol = localQuery.assetSymbol!!,
+                            atTimeMillis = localQuery.atTimeMillis!!
+                        )
+                    } else {
+                        parseCromDecisionQuestion(combinedQuestion)
+                    }
+                    val priceQuestion = when (localQuery?.intent) {
+                        com.sundbybergsit.cromfortune.data.ai.CromIntent.REQUIRED_BUY_PRICE ->
+                            com.sundbybergsit.cromfortune.data.ai.CromPriceQuestion(localQuery.assetSymbol!!, localQuery.atTimeMillis!!, false)
+                        com.sundbybergsit.cromfortune.data.ai.CromIntent.REQUIRED_SELL_PRICE ->
+                            com.sundbybergsit.cromfortune.data.ai.CromPriceQuestion(localQuery.assetSymbol!!, localQuery.atTimeMillis!!, true)
+                        else -> parseCromPriceQuestion(combinedQuestion)
+                    }
                     val safeData = toolExecutor?.let { executor ->
                         buildString {
                             appendLine("Appdata från read-only-tools:")
