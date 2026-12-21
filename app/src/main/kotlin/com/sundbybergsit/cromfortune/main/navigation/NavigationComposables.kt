@@ -32,7 +32,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.BottomSheetValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
@@ -44,7 +43,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.SentimentDissatisfied
 import androidx.compose.material.icons.outlined.SentimentSatisfied
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.rememberBottomSheetState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
@@ -78,7 +76,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -112,6 +109,23 @@ import com.sundbybergsit.cromfortune.algorithm.api.RecommendationAlgorithm
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromFortuneV1RecommendationAlgorithm
 import com.sundbybergsit.cromfortune.core.ui.BottomSheetContent
 import com.sundbybergsit.cromfortune.core.ui.BottomSheetMenuItem
+import com.sundbybergsit.cromfortune.data.ai.AiProvider
+import com.sundbybergsit.cromfortune.data.ai.AiTokenStore
+import com.sundbybergsit.cromfortune.data.ai.MistralClient
+import com.sundbybergsit.cromfortune.data.ai.OpenAiClient
+import com.sundbybergsit.cromfortune.data.ai.PortfolioCromDataTools
+import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
+import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
+import com.sundbybergsit.cromfortune.data.portfolio.notes.AssetNoteRepository
+import com.sundbybergsit.cromfortune.data.portfolio.notes.MAX_ASSET_NOTE_LENGTH
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.AssetTransactionRepository
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.AvanzaCsvImporter
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.ChronologicalBalanceValidator
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.ImportResult
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.MontroseCsvImporter
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.StockOrderRepository
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.StockSplitRepository
+import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
 import com.sundbybergsit.cromfortune.domain.AssetEvent
 import com.sundbybergsit.cromfortune.domain.AssetTransaction
 import com.sundbybergsit.cromfortune.domain.StockEvent
@@ -122,51 +136,34 @@ import com.sundbybergsit.cromfortune.domain.StockSplit
 import com.sundbybergsit.cromfortune.domain.StockSplitApi
 import com.sundbybergsit.cromfortune.domain.TransactionAction
 import com.sundbybergsit.cromfortune.domain.currencies.CurrencyRateApi
-import com.sundbybergsit.cromfortune.feature.settings.Settings
-import com.sundbybergsit.cromfortune.feature.settings.AiSettingsDialog
-import com.sundbybergsit.cromfortune.main.AssetRefreshScheduler
-import com.sundbybergsit.cromfortune.main.BuildConfig
-import com.sundbybergsit.cromfortune.main.DialogHandler
-import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
-import com.sundbybergsit.cromfortune.main.R
-import com.sundbybergsit.cromfortune.main.ShowSnackbarLaunchedEffect
-import com.sundbybergsit.cromfortune.main.UpdateTimePickerLaunchedEffect
-import com.sundbybergsit.cromfortune.main.activityBoundViewModel
-import com.sundbybergsit.cromfortune.main.contentDescription
-import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
-import com.sundbybergsit.cromfortune.data.portfolio.notes.AssetNoteRepository
-import com.sundbybergsit.cromfortune.data.portfolio.notes.MAX_ASSET_NOTE_LENGTH
-import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
-import com.sundbybergsit.cromfortune.data.portfolio.stocks.AssetTransactionRepository
-import com.sundbybergsit.cromfortune.data.portfolio.stocks.AvanzaCsvImporter
-import com.sundbybergsit.cromfortune.data.portfolio.stocks.ChronologicalBalanceValidator
-import com.sundbybergsit.cromfortune.data.portfolio.stocks.ImportResult
-import com.sundbybergsit.cromfortune.data.portfolio.stocks.MontroseCsvImporter
-import com.sundbybergsit.cromfortune.data.portfolio.stocks.StockOrderRepository
-import com.sundbybergsit.cromfortune.data.portfolio.stocks.StockSplitRepository
-import com.sundbybergsit.cromfortune.main.theme.AppTheme
-import com.sundbybergsit.cromfortune.main.ui.DayPicker
-import com.sundbybergsit.cromfortune.main.ui.PortfolioAddAlertDialog
-import com.sundbybergsit.cromfortune.main.ui.RegisterAssetTransactionDialog
-import com.sundbybergsit.cromfortune.main.ui.RegisterSplitStockAlertDialog
+import com.sundbybergsit.cromfortune.feature.dashboard.CromChatScreen
 import com.sundbybergsit.cromfortune.feature.dashboard.Dashboard
 import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioItem
 import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioState
 import com.sundbybergsit.cromfortune.feature.dashboard.DashboardViewModel
 import com.sundbybergsit.cromfortune.feature.dashboard.DashboardViewModelFactory
-import com.sundbybergsit.cromfortune.feature.dashboard.CromChatScreen
-import com.sundbybergsit.cromfortune.data.ai.AiProvider
-import com.sundbybergsit.cromfortune.data.ai.AiTokenStore
-import com.sundbybergsit.cromfortune.data.ai.MistralClient
-import com.sundbybergsit.cromfortune.data.ai.OpenAiClient
-import com.sundbybergsit.cromfortune.data.ai.PortfolioCromDataTools
+import com.sundbybergsit.cromfortune.feature.notifications.Notifications
+import com.sundbybergsit.cromfortune.feature.notifications.NotificationsViewModel
+import com.sundbybergsit.cromfortune.feature.notifications.NotificationsViewModelFactory
+import com.sundbybergsit.cromfortune.feature.settings.AiSettingsDialog
+import com.sundbybergsit.cromfortune.feature.settings.Settings
+import com.sundbybergsit.cromfortune.main.AssetRefreshScheduler
+import com.sundbybergsit.cromfortune.main.BuildConfig
+import com.sundbybergsit.cromfortune.main.DialogHandler
+import com.sundbybergsit.cromfortune.main.R
+import com.sundbybergsit.cromfortune.main.ShowSnackbarLaunchedEffect
+import com.sundbybergsit.cromfortune.main.UpdateTimePickerLaunchedEffect
+import com.sundbybergsit.cromfortune.main.activityBoundViewModel
+import com.sundbybergsit.cromfortune.main.contentDescription
+import com.sundbybergsit.cromfortune.main.theme.AppTheme
+import com.sundbybergsit.cromfortune.main.ui.DayPicker
+import com.sundbybergsit.cromfortune.main.ui.PortfolioAddAlertDialog
+import com.sundbybergsit.cromfortune.main.ui.RegisterAssetTransactionDialog
+import com.sundbybergsit.cromfortune.main.ui.RegisterSplitStockAlertDialog
 import com.sundbybergsit.cromfortune.main.ui.home.Home
 import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModel
 import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModelFactory
 import com.sundbybergsit.cromfortune.main.ui.home.view.OpinionatedStockOrderWrapper
-import com.sundbybergsit.cromfortune.feature.notifications.Notifications
-import com.sundbybergsit.cromfortune.feature.notifications.NotificationsViewModel
-import com.sundbybergsit.cromfortune.feature.notifications.NotificationsViewModelFactory
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.DateFormat
@@ -237,7 +234,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
         )
     }
 
-    val entryProvider = remember {
+    val entryProvider = remember(currentTabRoute) {
         entryProvider<androidxNavKey> {
             entry<Home> {
                 val homeViewModel: HomeViewModel by activityBoundViewModel(factoryProducer = {
@@ -272,7 +269,11 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                 val context = LocalContext.current
                 val store = remember { AiTokenStore(context) }
                 CromChatScreen(
-                    onBack = onBack,
+                    onBack = {
+                        if (dashboardBackStack.size > 1) {
+                            dashboardBackStack.removeAt(dashboardBackStack.size - 1)
+                        }
+                    },
                     client = when (store.provider()) {
                         AiProvider.MISTRAL -> MistralClient()
                         AiProvider.OPENAI -> OpenAiClient()
