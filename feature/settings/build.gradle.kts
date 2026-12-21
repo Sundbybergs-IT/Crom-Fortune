@@ -11,6 +11,7 @@ android {
 
 dependencies {
     implementation(projects.core.ui)
+    implementation(projects.data.ai)
     implementation(libs.androidxLifecycleViewmodel)
 
     debugImplementation(libs.uiTestManifest)

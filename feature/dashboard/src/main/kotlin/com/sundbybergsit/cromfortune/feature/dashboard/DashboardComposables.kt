@@ -1,5 +1,6 @@
 package com.sundbybergsit.cromfortune.feature.dashboard
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
@@ -30,7 +31,12 @@ import java.math.BigDecimal
 import java.time.Instant
 
 @Composable
-fun Dashboard(viewModel: DashboardViewModel, portfolioState: DashboardPortfolioState) {
+fun Dashboard(
+    modifier: Modifier = Modifier,
+    viewModel: DashboardViewModel,
+    portfolioState: DashboardPortfolioState,
+    onCromClick: () -> Unit = {}
+) {
     val context = LocalContext.current
     val viewState: StockPriceRepository.AssetViewState by StockPriceRepository.assetPricesStateFlow.collectAsState()
     LaunchedEffect(viewState) {
@@ -45,7 +51,7 @@ fun Dashboard(viewModel: DashboardViewModel, portfolioState: DashboardPortfolioS
     val userPortfolioValue = portfolioState.items.portfolioMarketValueSek()
     val cromPortfolioValue = portfolioState.items.portfolioValueIncludingCashSek(portfolioState.cromCreditSek)
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
         TopAppBar(
@@ -70,6 +76,7 @@ fun Dashboard(viewModel: DashboardViewModel, portfolioState: DashboardPortfolioS
             createVerticalChain(robotRef, scoreRef, summaryRef, chainStyle = ChainStyle.Packed)
             AiCrom(
                 modifier = Modifier
+                    .clickable(onClick = onCromClick)
                     .constrainAs(robotRef) {
                         start.linkTo(parent.start)
                         end.linkTo(parent.end)

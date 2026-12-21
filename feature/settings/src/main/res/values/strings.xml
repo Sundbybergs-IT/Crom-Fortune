@@ -19,4 +19,14 @@
     <string name="settings_issues">Issues and feature requests</string>
     <string name="settings_issues_description">Open the project issue tracker</string>
     <string name="settings_about">About</string>
+    <string name="settings_ai">Crom AI provider</string>
+    <string name="settings_ai_description">Choose Mistral AI or OpenAI. Prompts and selected app data are sent to the selected cloud provider.</string>
+    <string name="settings_ai_title">Crom AI settings</string>
+    <string name="settings_ai_disclosure">Prompts and selected app data are sent to the selected cloud provider. Your token is stored encrypted on this device.</string>
+    <string name="settings_ai_provider">Provider</string>
+    <string name="settings_ai_token">API token</string>
+    <string name="settings_ai_token_saved">Saved token (enter a new token to replace it)</string>
+    <string name="settings_ai_token_status">Token status: %1$s</string>
+    <string name="settings_ai_save">Save</string>
+    <string name="settings_ai_clear">Clear token</string>
 </resources>

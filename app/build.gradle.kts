@@ -59,6 +59,7 @@ dependencies {
     implementation(projects.data.portfolio)
     implementation(projects.core.database)
     implementation(projects.data.marketdata)
+    implementation(projects.data.ai)
     implementation(projects.data.preferences)
     implementation(projects.data.notifications)
     implementation(projects.core.ui)

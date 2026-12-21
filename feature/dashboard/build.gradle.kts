@@ -12,6 +12,7 @@ android {
 dependencies {
     implementation(projects.core.ui)
     implementation(projects.data.marketdata)
+    implementation(projects.data.ai)
     implementation(projects.data.portfolio)
     implementation(projects.domain)
     implementation(projects.algorithm.algorithmApi)

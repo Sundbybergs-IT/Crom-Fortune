@@ -19,6 +19,7 @@ include(
     ":data:preferences",
     ":data:notifications",
     ":data:marketdata",
+    ":data:ai",
     ":feature:settings",
     ":feature:notifications",
     ":feature:dashboard",
@@ -33,6 +34,7 @@ project(":core:database").projectDir = file("$rootDir/core/database")
 project(":data:preferences").projectDir = file("$rootDir/data/preferences")
 project(":data:notifications").projectDir = file("$rootDir/data/notifications")
 project(":data:marketdata").projectDir = file("$rootDir/data/marketdata")
+project(":data:ai").projectDir = file("$rootDir/data/ai")
 project(":feature:settings").projectDir = file("$rootDir/feature/settings")
 project(":feature:notifications").projectDir = file("$rootDir/feature/notifications")
 project(":feature:dashboard").projectDir = file("$rootDir/feature/dashboard")

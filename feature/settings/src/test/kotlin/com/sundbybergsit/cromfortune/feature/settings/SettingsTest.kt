@@ -36,6 +36,8 @@ class SettingsTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         composeTestRule.onNodeWithText(context.getString(R.string.settings_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.settings_retrieval_intervals)).assertIsDisplayed()
+        composeTestRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText(context.getString(R.string.settings_supported_stocks)))
         composeTestRule.onNodeWithText(context.getString(R.string.settings_supported_stocks)).assertIsDisplayed()
         composeTestRule.onNode(hasScrollAction())
             .performScrollToNode(hasText(context.getString(R.string.settings_about)))

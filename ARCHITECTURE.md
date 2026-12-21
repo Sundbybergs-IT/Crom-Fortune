@@ -154,6 +154,7 @@ or parsing details into the domain or UI modules.
 ## UI and navigation
 
 - Compose is the primary UI toolkit.
+- All user-visible text must be localized through Android string resources. Compose UI uses `stringResource`; non-Compose code uses `Context.getString`. Do not hardcode labels, buttons, errors, dialogs, accessibility text, or empty states in Kotlin source.
 - Reusable settings and UI components belong in feature/core UI modules.
 - `:app` owns application navigation and supplies callbacks for app-specific
   actions such as file picking. In the target structure, features use data APIs

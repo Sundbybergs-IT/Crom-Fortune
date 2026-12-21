@@ -19,4 +19,14 @@
     <string name="settings_issues">Problem och funktionsförslag</string>
     <string name="settings_issues_description">Öppna projektets ärendehanterare</string>
     <string name="settings_about">Om appen</string>
+    <string name="settings_ai">Crom AI-leverantör</string>
+    <string name="settings_ai_description">Välj Mistral AI eller OpenAI. Prompter och vald appdata skickas till den valda molnleverantören.</string>
+    <string name="settings_ai_title">Crom AI-inställningar</string>
+    <string name="settings_ai_disclosure">Prompter och vald appdata skickas till den valda molnleverantören. Din token lagras krypterad på den här enheten.</string>
+    <string name="settings_ai_provider">Leverantör</string>
+    <string name="settings_ai_token">API-token</string>
+    <string name="settings_ai_token_saved">Sparad token (ange en ny token för att ersätta den)</string>
+    <string name="settings_ai_token_status">Tokenstatus: %1$s</string>
+    <string name="settings_ai_save">Spara</string>
+    <string name="settings_ai_clear">Rensa token</string>
 </resources>

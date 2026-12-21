@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -31,6 +32,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.BottomSheetValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
@@ -42,6 +44,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.SentimentDissatisfied
 import androidx.compose.material.icons.outlined.SentimentSatisfied
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.rememberBottomSheetState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
@@ -75,6 +78,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -87,6 +91,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
@@ -118,6 +123,7 @@ import com.sundbybergsit.cromfortune.domain.StockSplitApi
 import com.sundbybergsit.cromfortune.domain.TransactionAction
 import com.sundbybergsit.cromfortune.domain.currencies.CurrencyRateApi
 import com.sundbybergsit.cromfortune.feature.settings.Settings
+import com.sundbybergsit.cromfortune.feature.settings.AiSettingsDialog
 import com.sundbybergsit.cromfortune.main.AssetRefreshScheduler
 import com.sundbybergsit.cromfortune.main.BuildConfig
 import com.sundbybergsit.cromfortune.main.DialogHandler
@@ -148,6 +154,12 @@ import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioItem
 import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioState
 import com.sundbybergsit.cromfortune.feature.dashboard.DashboardViewModel
 import com.sundbybergsit.cromfortune.feature.dashboard.DashboardViewModelFactory
+import com.sundbybergsit.cromfortune.feature.dashboard.CromChatScreen
+import com.sundbybergsit.cromfortune.data.ai.AiProvider
+import com.sundbybergsit.cromfortune.data.ai.AiTokenStore
+import com.sundbybergsit.cromfortune.data.ai.MistralClient
+import com.sundbybergsit.cromfortune.data.ai.OpenAiClient
+import com.sundbybergsit.cromfortune.data.ai.PortfolioCromDataTools
 import com.sundbybergsit.cromfortune.main.ui.home.Home
 import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModel
 import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModelFactory
@@ -177,6 +189,9 @@ private val STATUS_COLUMN_WIDTH = 40.dp
 @Composable
 internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val aiTokenStore = remember { AiTokenStore(context) }
+    var showAiSettings by rememberSaveable { mutableStateOf(false) }
 
     val homeBackStack = rememberNavBackStack(Home)
     val dashboardBackStack = rememberNavBackStack(Dashboard)
@@ -215,6 +230,12 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
     )
 
     AddDialogs(dialogHandler = DialogHandler, portfolioRepository = portfolioRepository)
+    if (showAiSettings) {
+        AiSettingsDialog(
+            store = aiTokenStore,
+            onDismiss = { showAiSettings = false }
+        )
+    }
 
     val entryProvider = remember {
         entryProvider<androidxNavKey> {
@@ -236,13 +257,29 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                 })
                 val portfolios = homeViewModel.portfoliosStateFlow.collectAsState().value
                 Dashboard(
+                    onCromClick = { dashboardBackStack.add(CromChat) },
                     viewModel = dashboardViewModel,
                     portfolioState = DashboardPortfolioState(
-                        items = portfolios[com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository.DEFAULT_PORTFOLIO_NAME]
+                        items = portfolios[PortfolioRepository.DEFAULT_PORTFOLIO_NAME]
                             ?.items.orEmpty().map { DashboardPortfolioItem(it.assetId, it.currency, it.quantity) },
-                        cromCreditSek = portfolios[com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository.CROM_PORTFOLIO_NAME]
+                        cromCreditSek = portfolios[PortfolioRepository.CROM_PORTFOLIO_NAME]
                             ?.cromCreditSek
                     )
+                )
+            }
+
+            entry<CromChat> {
+                val context = LocalContext.current
+                val store = remember { AiTokenStore(context) }
+                CromChatScreen(
+                    onBack = onBack,
+                    client = when (store.provider()) {
+                        AiProvider.MISTRAL -> MistralClient()
+                        AiProvider.OPENAI -> OpenAiClient()
+                        null -> null
+                    },
+                    token = store.token(),
+                    dataTools = remember { PortfolioCromDataTools(context) }
                 )
             }
 
@@ -419,6 +456,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                         selectedImporter = "Avanza"
                         importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*"))
                     },
+                    onShowAi = { showAiSettings = true },
                     onImportMontroseCsv = {
                         selectedImporter = "Montrose"
                         importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "*/*"))
@@ -441,6 +479,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
     } else {
         currentBackStack
     }
+    val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -515,8 +554,9 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                 }
             },
             bottomBar = {
-                BottomNavigation(
-                    currentTab = currentTab,
+                if (!isImeVisible) {
+                    BottomNavigation(
+                        currentTab = currentTab,
                     onNavigationSelected = { selectedTab ->
                         if (currentTab == selectedTab) {
                             if (currentBackStack.size > 1) {
@@ -526,8 +566,9 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                             currentTabRoute = selectedTab.toRoute()
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         ) { innerPadding ->
             Box(
@@ -748,6 +789,7 @@ private fun NavKey.toRoute(): String {
         Transactions -> "transactions"
         Notifications -> "notifications"
         Settings -> "settings"
+        CromChat -> "crom-chat"
         BottomSheetsHome -> "bottom-sheet/home"
         is BottomSheetsHomeAllStocks -> "bottom-sheet/home/stocks?profile=$profile"
         is BottomSheetsHomeStock -> "bottom-sheet/home/stock?portfolio_name=$portfolioName&stock_symbol=$stockSymbol"
