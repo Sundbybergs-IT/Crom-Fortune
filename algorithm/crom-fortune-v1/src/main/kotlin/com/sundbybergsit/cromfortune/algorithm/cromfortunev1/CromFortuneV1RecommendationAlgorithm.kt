@@ -36,7 +36,7 @@ class CromFortuneV1RecommendationAlgorithm(
         )
     }
 
-    private fun getRecommendation(
+    internal fun getRecommendation(
         stockName: String, currency: Currency, rateInSek: Double,
         stockEvents: Collection<StockEvent>,
         currentStockPriceInStockCurrency: Double, commissionFeeInSek: Double,

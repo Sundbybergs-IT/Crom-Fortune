@@ -36,6 +36,7 @@ import com.sundbybergsit.cromfortune.data.ai.CromReadOnlyTool
 import com.sundbybergsit.cromfortune.data.ai.CromReadOnlyToolExecutor
 import com.sundbybergsit.cromfortune.data.ai.CromToolCall
 import com.sundbybergsit.cromfortune.data.ai.parseCromDecisionQuestion
+import com.sundbybergsit.cromfortune.data.ai.parseCromPriceQuestion
 import com.sundbybergsit.cromfortune.data.ai.toPromptContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -73,7 +74,9 @@ fun CromChatScreen(
             runCatching {
                 withContext(Dispatchers.IO) {
                     val previousQuestion = messages.dropLast(1).lastOrNull { it.role == "user" }?.content.orEmpty()
-                    val decision = parseCromDecisionQuestion("$previousQuestion $question")
+                    val combinedQuestion = "$previousQuestion $question"
+                    val decision = parseCromDecisionQuestion(combinedQuestion)
+                    val priceQuestion = parseCromPriceQuestion(combinedQuestion)
                     val safeData = toolExecutor?.let { executor ->
                         buildString {
                             appendLine("Appdata från read-only-tools:")
@@ -82,6 +85,10 @@ fun CromChatScreen(
                             appendLine(executor.execute(CromToolCall(CromReadOnlyTool.TRANSACTIONS)).toPromptContext())
                             decision?.let {
                                 appendLine(executor.execute(CromToolCall(CromReadOnlyTool.DECISION_EXPLANATION, it.assetSymbol, it.atTimeMillis)).toPromptContext())
+                            }
+                            priceQuestion?.let {
+                                val tool = if (it.isSell) CromReadOnlyTool.REQUIRED_SELL_PRICE else CromReadOnlyTool.REQUIRED_BUY_PRICE
+                                appendLine(executor.execute(CromToolCall(tool, it.assetSymbol, it.atTimeMillis)).toPromptContext())
                             }
                         }
                     }.orEmpty()

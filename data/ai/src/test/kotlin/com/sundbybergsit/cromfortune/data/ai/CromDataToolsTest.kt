@@ -22,6 +22,8 @@ class CromDataToolsTest {
             override fun portfolioSnapshot() = PortfolioSnapshot("test", emptyList(), 0)
             override fun transactions() = emptyList<TransactionSummary>()
             override fun decisionExplanation(assetSymbol: String, atTimeMillis: Long) = null
+            override fun requiredBuyPrice(assetSymbol: String, atTimeMillis: Long) = null
+            override fun requiredSellPrice(assetSymbol: String, atTimeMillis: Long) = null
         }
         val executor = CromReadOnlyToolExecutor(tools)
         assertEquals(
