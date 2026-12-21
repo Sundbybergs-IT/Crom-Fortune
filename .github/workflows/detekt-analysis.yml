@@ -38,7 +38,7 @@ jobs:
 
     steps:
     - name: Set up JDK 25 for Detekt
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: "25"
         distribution: zulu
