@@ -63,6 +63,7 @@ dependencies {
     implementation(projects.data.notifications)
     implementation(projects.core.ui)
     implementation(projects.feature.dashboard)
+    implementation(projects.feature.home)
     implementation(projects.feature.settings)
     implementation(projects.feature.notifications)
     implementation(projects.algorithm.algorithmApi)
@@ -105,3 +106,4 @@ dependencies {
     testImplementation(libs.kotlinxCoroutinesTest)
     testImplementation(libs.robolectric)
 }
+

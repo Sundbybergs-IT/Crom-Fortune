@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
@@ -162,10 +163,12 @@ import com.sundbybergsit.cromfortune.main.ui.DayPicker
 import com.sundbybergsit.cromfortune.main.ui.PortfolioAddAlertDialog
 import com.sundbybergsit.cromfortune.main.ui.RegisterAssetTransactionDialog
 import com.sundbybergsit.cromfortune.main.ui.RegisterSplitStockAlertDialog
-import com.sundbybergsit.cromfortune.main.ui.home.Home
-import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModel
-import com.sundbybergsit.cromfortune.main.ui.home.HomeViewModelFactory
-import com.sundbybergsit.cromfortune.main.ui.home.view.OpinionatedStockOrderWrapper
+import com.sundbybergsit.cromfortune.feature.home.Home
+import com.sundbybergsit.cromfortune.feature.home.HomeActions
+import com.sundbybergsit.cromfortune.feature.home.HomeViewModel
+import com.sundbybergsit.cromfortune.feature.home.HomeViewModelFactory
+import com.sundbybergsit.cromfortune.feature.home.PortfolioItem
+import com.sundbybergsit.cromfortune.feature.home.view.OpinionatedStockOrderWrapper
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.DateFormat
@@ -247,6 +250,21 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                     viewModel = homeViewModel,
                     onNavigateTo = { route -> onNavigate(route.toNavKey()) },
                     onOpenNotifications = { onNavigate(Notifications) },
+                    onHomeMenu = { onNavigate(BottomSheetsHome) },
+                    onAllStocks = { profile -> onNavigate(BottomSheetsHomeAllStocks(profile)) },
+                    onStockMenu = { portfolioName, stockSymbol ->
+                        onNavigate(BottomSheetsHomeStock(portfolioName, stockSymbol))
+                    },
+                    homeActions = object : HomeActions {
+                        override fun showSnack(message: String) = DialogHandler.showSnack(message)
+                        override fun showAssetEvents(item: PortfolioItem, portfolioName: String, readOnly: Boolean) =
+                            DialogHandler.showAssetEvents(item, portfolioName, readOnly)
+                        override fun showStockEvents(portfolioName: String, symbol: String, events: List<StockEvent>, readOnly: Boolean) =
+                            DialogHandler.showStockEvents(portfolioName, symbol, events, readOnly)
+                        override fun showBuyStock(stockSymbol: String?) = DialogHandler.showBuyStockDialog(stockSymbol)
+                        override fun showSellStock(stockSymbol: String) = DialogHandler.showSellStockDialog(stockSymbol)
+                        override fun showRegisterDividend(stockSymbol: String) = DialogHandler.showRegisterDividendDialog(stockSymbol)
+                    },
                 )
             }
 
@@ -338,7 +356,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                 var importReport by remember { mutableStateOf<Pair<Int, List<String>>?>(null) }
                 var selectedImporter by remember { mutableStateOf<String?>(null) }
                 val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-                    contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+                    contract = ActivityResultContracts.OpenDocument()
                 ) { uri ->
                     if (uri != null) {
                         try {

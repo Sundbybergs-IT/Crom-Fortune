@@ -13,16 +13,17 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(
     ":app",
-    ":core:ui",
-    ":data:portfolio",
     ":core:database",
-    ":data:preferences",
-    ":data:notifications",
+    ":core:ui",
     ":data:marketdata",
+    ":data:notifications",
+    ":data:portfolio",
+    ":data:preferences",
     ":data:ai",
-    ":feature:settings",
-    ":feature:notifications",
     ":feature:dashboard",
+    ":feature:home",
+    ":feature:notifications",
+    ":feature:settings",
     ":algorithm:algorithmApi",
     ":algorithm:algorithmCore",
     ":algorithm:cromFortuneV1",
@@ -36,8 +37,10 @@ project(":data:notifications").projectDir = file("$rootDir/data/notifications")
 project(":data:marketdata").projectDir = file("$rootDir/data/marketdata")
 project(":data:ai").projectDir = file("$rootDir/data/ai")
 project(":feature:settings").projectDir = file("$rootDir/feature/settings")
-project(":feature:notifications").projectDir = file("$rootDir/feature/notifications")
 project(":feature:dashboard").projectDir = file("$rootDir/feature/dashboard")
+project(":feature:home").projectDir = file("$rootDir/feature/home")
+project(":feature:notifications").projectDir = file("$rootDir/feature/notifications")
 project(":algorithm:algorithmApi").projectDir = file("$rootDir/algorithm/algorithm-api")
 project(":algorithm:algorithmCore").projectDir = file("$rootDir/algorithm/algorithm-core")
 project(":algorithm:cromFortuneV1").projectDir = file("$rootDir/algorithm/crom-fortune-v1")
+

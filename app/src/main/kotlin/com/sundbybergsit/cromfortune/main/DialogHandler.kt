@@ -6,7 +6,7 @@ import com.sundbybergsit.cromfortune.domain.AssetEvent
 import com.sundbybergsit.cromfortune.domain.AssetType
 import com.sundbybergsit.cromfortune.domain.StockEvent
 import com.sundbybergsit.cromfortune.data.preferences.StockRetrievalSettings
-import com.sundbybergsit.cromfortune.main.ui.home.PortfolioItem
+import com.sundbybergsit.cromfortune.feature.home.PortfolioItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -138,6 +138,20 @@ object DialogHandler {
             events = item.assetEvents,
             portfolioName = portfolioName,
             readOnly = readOnly
+        )
+    }
+
+    fun showAssetEvents(
+        item: com.sundbybergsit.cromfortune.main.ui.home.PortfolioItem,
+        portfolioName: String,
+        readOnly: Boolean,
+    ) {
+        _dialogViewState.value = DialogViewState.ShowAssetEvents(
+            title = item.displayName.removeSuffix(" (${item.symbol})"),
+            symbol = item.symbol,
+            events = item.assetEvents,
+            portfolioName = portfolioName,
+            readOnly = readOnly,
         )
     }
 
