@@ -62,6 +62,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -69,7 +70,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.contentColorFor
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -105,7 +106,6 @@ import androidx.core.net.toUri
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.sundbybergsit.cromfortune.algorithm.api.RecommendationAlgorithm
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromFortuneV1RecommendationAlgorithm
 import com.sundbybergsit.cromfortune.core.ui.BottomSheetContent
 import com.sundbybergsit.cromfortune.core.ui.BottomSheetMenuItem
@@ -137,6 +137,8 @@ import com.sundbybergsit.cromfortune.domain.StockSplitApi
 import com.sundbybergsit.cromfortune.domain.TransactionAction
 import com.sundbybergsit.cromfortune.domain.currencies.CurrencyRateApi
 import com.sundbybergsit.cromfortune.feature.dashboard.CromChatScreen
+import com.sundbybergsit.cromfortune.feature.dashboard.CromChatViewModel
+import com.sundbybergsit.cromfortune.feature.dashboard.CromChatViewModelFactory
 import com.sundbybergsit.cromfortune.feature.dashboard.Dashboard
 import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioItem
 import com.sundbybergsit.cromfortune.feature.dashboard.DashboardPortfolioState
@@ -268,6 +270,21 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
             entry<CromChat> {
                 val context = LocalContext.current
                 val store = remember { AiTokenStore(context) }
+                val client = when (store.provider()) {
+                    AiProvider.MISTRAL -> MistralClient()
+                    AiProvider.OPENAI -> OpenAiClient()
+                    null -> null
+                }
+                val token = store.token()
+                val welcomeMessage = stringResource(com.sundbybergsit.cromfortune.feature.dashboard.R.string.dashboard_crom_chat_welcome)
+                val chatViewModel: CromChatViewModel by activityBoundViewModel(factoryProducer = {
+                    CromChatViewModelFactory(
+                        client = client,
+                        token = token,
+                        dataTools = PortfolioCromDataTools(context),
+                        welcomeMessage = welcomeMessage,
+                    )
+                })
                 CromChatScreen(
                     onBack = {
                         if (dashboardBackStack.size > 1) {
@@ -279,8 +296,9 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
                         AiProvider.OPENAI -> OpenAiClient()
                         null -> null
                     },
-                    token = store.token(),
-                    dataTools = remember { PortfolioCromDataTools(context) }
+                    token = token,
+                    dataTools = remember { PortfolioCromDataTools(context) },
+                    viewModel = chatViewModel,
                 )
             }
 
@@ -586,7 +604,7 @@ internal fun AppNavigation(portfolioRepository: PortfolioRepository) {
         }
 
         if (isSheet) {
-            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
             LaunchedEffect(lastKey) {
                 sheetState.show()
             }
@@ -882,6 +900,10 @@ fun AddDialogs(
             })
             StockEventsDialog(
                 state = dialogViewState,
+                opinionatedStockOrders = homeViewModel.getOpinionatedStockOrders(
+                    stockEvents = dialogViewState.stockEvents,
+                    recommendationAlgorithm = CromFortuneV1RecommendationAlgorithm(),
+                ),
                 onDismiss = dialogHandler::dismissDialog,
                 onUpdateSplit = { original, updated ->
                     homeViewModel.update(localContext, dialogViewState.portfolioName, original, updated)
@@ -901,6 +923,20 @@ fun AddDialogs(
             })
             AssetEventsDialog(
                 state = dialogViewState,
+                opinionatedStockOrders = homeViewModel.getOpinionatedStockOrders(
+                    dialogViewState.events.map { event ->
+                        StockEvent(
+                        stockOrder = event.transaction?.toRecommendationOrder(),
+                        stockSplit = null,
+                        dateInMillis = event.dateInMillis,
+                    )
+                    },
+                    recommendationAlgorithm = CromFortuneV1RecommendationAlgorithm(),
+                ).let { wrappers ->
+                    dialogViewState.events.mapNotNull { it.transaction }
+                        .zip(wrappers)
+                        .toMap()
+                },
                 sharesHeldOnExDate = { assetId, dateInMillis ->
                     homeViewModel.getSharesHeldOnExDate(
                         localContext,
@@ -1450,7 +1486,8 @@ private fun StockEventsDialog(
     state: DialogHandler.DialogViewState.ShowStockEvents,
     onDismiss: () -> Unit,
     onUpdateSplit: (StockSplit, StockSplit) -> Unit,
-    onRemoveSplit: (StockSplit) -> Unit
+    onRemoveSplit: (StockSplit) -> Unit,
+    opinionatedStockOrders: List<OpinionatedStockOrderWrapper>,
 ) {
     var splitToEdit by remember { mutableStateOf<StockSplit?>(null) }
     splitToEdit?.let { original ->
@@ -1466,11 +1503,7 @@ private fun StockEventsDialog(
     val stockEvents = state.stockEvents
     val stockOrderEvents = stockEvents.mapNotNull { it.stockOrder }
     val isCromPortfolio = state.portfolioName == PortfolioRepository.CROM_PORTFOLIO_NAME
-    val opinionatedEvents = if (isCromPortfolio || stockOrderEvents.isEmpty()) {
-        emptyList()
-    } else {
-        getOpinionatedStockOrders(stockEvents, CromFortuneV1RecommendationAlgorithm())
-    }
+    val opinionatedEvents: List<OpinionatedStockOrderWrapper> = if (isCromPortfolio) emptyList() else opinionatedStockOrders
     if (!isCromPortfolio && stockOrderEvents.size != opinionatedEvents.size) {
         Log.e(
             "StockEventsDialog",
@@ -1625,7 +1658,8 @@ private fun AssetEventsDialog(
     onUpdate: (AssetTransaction, AssetTransaction) -> Unit,
     onRemove: (AssetTransaction) -> Unit,
     onUpdateSplit: (StockSplit, StockSplit) -> Unit,
-    onRemoveSplit: (StockSplit) -> Unit
+    onRemoveSplit: (StockSplit) -> Unit,
+    opinionatedStockOrders: Map<AssetTransaction, OpinionatedStockOrderWrapper>,
 ) {
     var transactionToEdit by remember { mutableStateOf<AssetTransaction?>(null) }
     var splitToEdit by remember { mutableStateOf<StockSplit?>(null) }
@@ -1650,16 +1684,10 @@ private fun AssetEventsDialog(
         )
         return
     }
-    val transactions = state.events.mapNotNull(AssetEvent::transaction)
-    val opinionatedTransactions = if (state.portfolioName == PortfolioRepository.CROM_PORTFOLIO_NAME || transactions.isEmpty()) {
+    val opinionatedTransactions = if (state.portfolioName == PortfolioRepository.CROM_PORTFOLIO_NAME) {
         emptyMap()
     } else {
-        val stockEvents = transactions.map { transaction ->
-            StockEvent(transaction.toRecommendationOrder(), null, transaction.dateInMillis)
-        }
-        transactions.zip(
-            getOpinionatedStockOrders(stockEvents, CromFortuneV1RecommendationAlgorithm())
-        ).toMap()
+        opinionatedStockOrders
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1895,42 +1923,6 @@ private fun AssetTransactionRow(
             }
         }
     }
-}
-
-// FIXME: Move calculation to view model
-@SuppressLint("StateFlowValueCalledInComposition")
-@Composable
-private fun getOpinionatedStockOrders(
-    stockEvents: List<StockEvent>,
-    recommendationAlgorithm: RecommendationAlgorithm
-): List<OpinionatedStockOrderWrapper> {
-    val stockOrderEvents = stockEvents.filter { it.stockOrder != null }.toList()
-    val currencyRateInSek = CurrencyRateRepository.currencyRates.value
-        .find { currencyRate -> currencyRate.iso4217CurrencySymbol == stockOrderEvents.first().stockOrder!!.currency }
-        ?.rateInSek ?: 1.0
-    val opinionatedStockOrderWrappers: MutableList<OpinionatedStockOrderWrapper> =
-        mutableListOf()
-    for (stockOrderEvent in stockOrderEvents) {
-        with(checkNotNull(stockOrderEvent.stockOrder)) {
-            opinionatedStockOrderWrappers.add(
-                OpinionatedStockOrderWrapper(
-                    this,
-                    recommendationAlgorithm.getRecommendation(
-                        StockPrice(
-                            name,
-                            Currency.getInstance(currency),
-                            pricePerStock
-                        ),
-                        currencyRateInSek, commissionFee,
-                        stockOrderEvents.subList(0, stockOrderEvents.indexOf(stockOrderEvent))
-                            .toSet(),
-                        stockOrderEvent.dateInMillis
-                    )
-                )
-            )
-        }
-    }
-    return opinionatedStockOrderWrappers.toList()
 }
 
 @SuppressLint("StateFlowValueCalledInComposition")

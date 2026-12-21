@@ -26,7 +26,6 @@ import androidx.constraintlayout.compose.ChainStyle
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
 import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
-import com.sundbybergsit.cromfortune.feature.dashboard.R
 import java.math.BigDecimal
 import java.time.Instant
 
@@ -40,7 +39,7 @@ fun Dashboard(
     val context = LocalContext.current
     val viewState: StockPriceRepository.AssetViewState by StockPriceRepository.assetPricesStateFlow.collectAsState()
     LaunchedEffect(viewState) {
-        (viewState as? StockPriceRepository.AssetViewState)?.let { viewModel.refresh(context, it.instant) }
+        viewState.let { viewModel.refresh(context, it.instant) }
     }
     val scoreState = viewModel.scoreStateFlow.collectAsState()
     val portfolioSummaryState = viewModel.portfolioSummaryStateFlow.collectAsState()

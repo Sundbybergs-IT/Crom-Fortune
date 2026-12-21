@@ -14,6 +14,8 @@ import com.sundbybergsit.cromfortune.domain.AssetType
 import com.sundbybergsit.cromfortune.domain.StockEvent
 import com.sundbybergsit.cromfortune.domain.StockEventApi
 import com.sundbybergsit.cromfortune.domain.StockOrder
+import com.sundbybergsit.cromfortune.domain.StockPrice
+import com.sundbybergsit.cromfortune.main.ui.home.view.OpinionatedStockOrderWrapper
 import com.sundbybergsit.cromfortune.domain.StockOrderAggregate
 import com.sundbybergsit.cromfortune.domain.StockOrderApi
 import com.sundbybergsit.cromfortune.domain.StockSplit
@@ -62,6 +64,34 @@ class HomeViewModel(
 
         const val TAG: String = "HomeViewModel"
 
+    }
+
+    internal fun getOpinionatedStockOrders(
+        stockEvents: List<StockEvent>,
+        recommendationAlgorithm: RecommendationAlgorithm,
+    ): List<OpinionatedStockOrderWrapper> {
+        val stockOrderEvents = stockEvents.filter { it.stockOrder != null }
+        if (stockOrderEvents.isEmpty()) return emptyList()
+        val currencyRateInSek = CurrencyRateRepository.currencyRates.value
+            .find { rate -> rate.iso4217CurrencySymbol == stockOrderEvents.first().stockOrder!!.currency }
+            ?.rateInSek ?: 1.0
+        return stockOrderEvents.map { event ->
+            val order = checkNotNull(event.stockOrder)
+            OpinionatedStockOrderWrapper(
+                stockOrder = order,
+                recommendation = recommendationAlgorithm.getRecommendation(
+                    stockPrice = StockPrice(
+                        stockSymbol = order.name,
+                        currency = Currency.getInstance(order.currency),
+                        price = order.pricePerStock,
+                    ),
+                    currencyRateInSek = currencyRateInSek,
+                    commissionFee = order.commissionFee,
+                    stockEvents = stockOrderEvents.subList(0, stockOrderEvents.indexOf(event)).toSet(),
+                    timeInMillis = event.dateInMillis,
+                ),
+            )
+        }
     }
 
     private val _portfoliosStateFlow: MutableStateFlow<MutableMap<String, ViewState>> = MutableStateFlow(mutableMapOf())
@@ -247,8 +277,8 @@ class HomeViewModel(
 
     fun save(context: Context, stockSplit: StockSplit) {
         Log.i(TAG, "save(stockSplit=[$stockSplit])")
-        val selectedPorfolioName = PortfolioRepository.selectedPortfolioNameStateFlow.value
-        val stockSplitRepository = stockSplitRepositoryFactory(context, selectedPorfolioName)
+        val selectedPortfolioName = PortfolioRepository.selectedPortfolioNameStateFlow.value
+        val stockSplitRepository = stockSplitRepositoryFactory(context, selectedPortfolioName)
         if (stockSplitRepository.list(stockSplit.name).isNotEmpty()) {
             val existingSplits = stockSplitRepository.list(stockSplit.name)
             stockSplitRepository.putAll(stockSplit.name, existingSplits.toMutableSet() + stockSplit)

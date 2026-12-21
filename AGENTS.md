@@ -7,6 +7,7 @@ data flow, UI conventions, and verification guidance.
 - Prefer small changes over large changes unless task is explicitly about restructuring
 - Prefer Material components before customization
 - Modifier parameters always first in function signatures
+- Prefer named parameters for function calls, especially when passing multiple values of the same type or when argument meaning is not obvious
 
 ## User-facing text and localization
 - Never hardcode user-visible text in Kotlin or Compose code.
