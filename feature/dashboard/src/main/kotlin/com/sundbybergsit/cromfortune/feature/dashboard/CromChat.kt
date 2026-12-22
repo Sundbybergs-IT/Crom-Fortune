@@ -1,11 +1,13 @@
 package com.sundbybergsit.cromfortune.feature.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -98,11 +100,13 @@ fun CromChatScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp, max = 220.dp),
+                modifier = Modifier.fillMaxWidth().height(312.dp),
                 contentAlignment = Alignment.Center
             ) {
                 AiCrom(
-                    modifier = Modifier.width(180.dp).heightIn(min = 220.dp, max = 220.dp),
+                    modifier = Modifier
+                        .width(180.dp)
+                        .aspectRatio(646f / 1120f),
                     mood = AiCromMood.Neutral,
                     userPortfolioIsWorthMore = false
                 )

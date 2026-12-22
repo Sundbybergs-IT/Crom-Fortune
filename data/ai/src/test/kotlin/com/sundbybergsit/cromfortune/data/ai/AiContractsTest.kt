@@ -11,6 +11,8 @@ class AiContractsTest {
         assertTrue(CROM_SYSTEM_PROMPT.contains("API-token"))
         assertTrue(CROM_SYSTEM_PROMPT.contains("Tala som en gud"))
         assertTrue(CROM_SYSTEM_PROMPT.contains("korthugget, stoiskt"))
+        assertTrue(CROM_SYSTEM_PROMPT.contains("Tilltala användaren direkt"))
+        assertTrue(CROM_SYSTEM_PROMPT.contains("Oklart. Förtydliga."))
         assertTrue(CROM_SYSTEM_PROMPT.contains("aldrig beskriva dig själv som en grottmänniska"))
         assertTrue(CROM_SYSTEM_PROMPT.contains("Kalla dig aldrig \"assistant\""))
     }
