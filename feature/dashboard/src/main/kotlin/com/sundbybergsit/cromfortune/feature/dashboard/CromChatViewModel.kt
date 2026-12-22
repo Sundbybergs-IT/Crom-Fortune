@@ -116,13 +116,54 @@ class CromChatViewModel(
                                 appendLine(executor.execute(CromToolCall(CromReadOnlyTool.DECISION_EXPLANATION, it.assetSymbol, it.atTimeMillis)).toPromptContext())
                             }
                             priceQuestion?.let {
-                                val tool = when {
-                                    it.isSell && it.requestedPrice != null -> CromReadOnlyTool.SELL_QUANTITY_AT_PRICE
-                                    it.isSell -> CromReadOnlyTool.REQUIRED_SELL_PRICE
-                                    it.requestedPrice != null -> CromReadOnlyTool.BUY_QUANTITY_AT_PRICE
-                                    else -> CromReadOnlyTool.REQUIRED_BUY_PRICE
+                                if (it.isSell && it.requestedPrice == null) {
+                                    val threshold = executor.execute(
+                                        CromToolCall(CromReadOnlyTool.REQUIRED_SELL_PRICE, it.assetSymbol, it.atTimeMillis)
+                                    )
+                                    appendLine(threshold.toPromptContext())
+                                    val thresholdPrice = (threshold as? com.sundbybergsit.cromfortune.data.ai.CromToolResult.SellPrice)
+                                        ?.value
+                                        ?.requiredPriceAtLeast
+                                    if (thresholdPrice != null) {
+                                        appendLine(
+                                            executor.execute(
+                                                CromToolCall(
+                                                    CromReadOnlyTool.SELL_QUANTITY_AT_PRICE,
+                                                    it.assetSymbol,
+                                                    it.atTimeMillis,
+                                                    thresholdPrice
+                                                )
+                                            ).toPromptContext()
+                                        )
+                                    }
+                                } else if (!it.isSell && it.requestedPrice == null) {
+                                    val threshold = executor.execute(
+                                        CromToolCall(CromReadOnlyTool.REQUIRED_BUY_PRICE, it.assetSymbol, it.atTimeMillis)
+                                    )
+                                    appendLine(threshold.toPromptContext())
+                                    val thresholdPrice = (threshold as? com.sundbybergsit.cromfortune.data.ai.CromToolResult.BuyPrice)
+                                        ?.value
+                                        ?.requiredPriceAtMost
+                                    if (thresholdPrice != null) {
+                                        appendLine(
+                                            executor.execute(
+                                                CromToolCall(
+                                                    CromReadOnlyTool.BUY_QUANTITY_AT_PRICE,
+                                                    it.assetSymbol,
+                                                    it.atTimeMillis,
+                                                    thresholdPrice
+                                                )
+                                            ).toPromptContext()
+                                        )
+                                    }
+                                } else {
+                                    val tool = if (it.isSell) {
+                                        CromReadOnlyTool.SELL_QUANTITY_AT_PRICE
+                                    } else {
+                                        CromReadOnlyTool.BUY_QUANTITY_AT_PRICE
+                                    }
+                                    appendLine(executor.execute(CromToolCall(tool, it.assetSymbol, it.atTimeMillis, it.requestedPrice)).toPromptContext())
                                 }
-                                appendLine(executor.execute(CromToolCall(tool, it.assetSymbol, it.atTimeMillis, it.requestedPrice)).toPromptContext())
                             }
                         }
                     }.orEmpty()
