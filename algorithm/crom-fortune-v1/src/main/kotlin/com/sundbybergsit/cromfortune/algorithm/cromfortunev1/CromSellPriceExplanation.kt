@@ -53,13 +53,20 @@ fun CromFortuneV1RecommendationAlgorithm.explainRequiredSellPrice(
     var low = current.coerceAtLeast(0.000001)
     var high = low
     var thresholdFound = false
-    repeat(50) {
+    var searchStep = 0
+    while (searchStep < 50 && !thresholdFound) {
         high *= 2.0
-        val result = getRecommendation(stockPrice.copy(price = high), currencyRateInSek, commissionFeeInSek, relevantEvents, timeInMillis)?.command
+        val result = getRecommendation(
+            stockPrice.copy(price = high),
+            currencyRateInSek,
+            commissionFeeInSek,
+            relevantEvents,
+            timeInMillis,
+        )?.command
         if (result is SellStockCommand) {
             thresholdFound = true
-            return@repeat
         }
+        searchStep++
     }
     if (!thresholdFound) {
         return CromSellPriceExplanation(stockPrice.stockSymbol, timeInMillis, current, null, SellPriceStatus.NO_THRESHOLD_FOUND, "Ingen säljtröskel hittades inom det beräknade prisintervallet.")

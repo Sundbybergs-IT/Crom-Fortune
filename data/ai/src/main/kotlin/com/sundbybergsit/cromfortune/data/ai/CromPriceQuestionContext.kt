@@ -6,13 +6,22 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Locale
 
-data class CromPriceQuestion(val assetSymbol: String, val atTimeMillis: Long, val isSell: Boolean)
+data class CromPriceQuestion(
+    val assetSymbol: String,
+    val atTimeMillis: Long,
+    val isSell: Boolean,
+    val requestedPrice: Double? = null
+)
 
 fun parseCromPriceQuestion(question: String, today: LocalDate = LocalDate.now(ZoneId.systemDefault())): CromPriceQuestion? {
     val text = question.lowercase(Locale.ROOT)
     val asksBuy = text.contains("köp") || text.contains("köpa") || text.contains("köper") || text.contains("köpte")
     val asksSell = text.contains("sälj") || text.contains("sälja") || text.contains("säljer") || text.contains("sålde")
-    if (!asksBuy && !asksSell) return null
+    val followsBuy = text.contains("köpgräns") || text.contains("köp möjligt") || text.contains("buy")
+    val followsSell = text.contains("säljgräns") || text.contains("sälj möjligt") || text.contains("sell")
+    val effectiveBuy = asksBuy || followsBuy
+    val effectiveSell = asksSell || followsSell
+    if (!effectiveBuy && !effectiveSell) return null
     val normalized = text.replace("å", "a").replace("ä", "a").replace("ö", "o")
     val asset = AssetCatalog.assets.firstOrNull { asset ->
         val name = asset.displayName.lowercase(Locale.ROOT)
@@ -20,9 +29,12 @@ fun parseCromPriceQuestion(question: String, today: LocalDate = LocalDate.now(Zo
             normalized.contains(name.substringBefore(" ")) ||
             normalized.contains(name)
     } ?: return null
+    val requestedPrice = Regex("(?<![\\d.,])(\\d+(?:[.,]\\d+)?)\\s*(?:kr|sek)(?![a-z])")
+        .find(text)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
     return CromPriceQuestion(
         asset.symbol,
         today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-        asksSell && !asksBuy
+        effectiveSell && !effectiveBuy,
+        requestedPrice
     )
 }

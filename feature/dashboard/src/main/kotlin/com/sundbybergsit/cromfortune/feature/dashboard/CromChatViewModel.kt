@@ -57,11 +57,13 @@ class CromChatViewModel(
         requestJob = viewModelScope.launch {
             try {
                 val answer = withContext(Dispatchers.IO) {
-                    val previousQuestion = conversation.dropLast(1)
-                        .lastOrNull { it.role == "user" }
-                        ?.content
-                        .orEmpty()
-                    val combinedQuestion = "$previousQuestion $trimmedQuestion"
+                    // Include the latest exchange, not only the previous user message.
+                    // A follow-up such as "hur många då?" may refer to a price Crom
+                    // stated in the preceding answer.
+                    val previousContext = conversation.dropLast(1)
+                        .takeLast(4)
+                        .joinToString(separator = " ") { it.content }
+                    val combinedQuestion = "$previousContext $trimmedQuestion"
                     val localIntent = classifier.classify(combinedQuestion)
                     val localQuery = localIntent
                         ?.takeIf { it.assetSymbol != null && it.atTimeMillis != null }
@@ -73,21 +75,26 @@ class CromChatViewModel(
                     } else {
                         parseCromDecisionQuestion(combinedQuestion)
                     }
-                    val priceQuestion = when (localQuery?.intent) {
-                        CromIntent.REQUIRED_BUY_PRICE ->
-                            CromPriceQuestion(
-                                localQuery.assetSymbol!!,
-                                localQuery.atTimeMillis!!,
-                                false
-                            )
-                        CromIntent.REQUIRED_SELL_PRICE ->
-                            CromPriceQuestion(
-                                localQuery.assetSymbol!!,
-                                localQuery.atTimeMillis!!,
-                                true
-                            )
-                        else -> parseCromPriceQuestion(combinedQuestion)
-                    }
+                    // Parse the complete conversation first so follow-ups such as
+                    // "hur många då?" retain the preceding price and asset.
+                    val priceQuestion = parseCromPriceQuestion(combinedQuestion)
+                        ?: when (localQuery?.intent) {
+                            CromIntent.REQUIRED_BUY_PRICE ->
+                                CromPriceQuestion(
+                                    localQuery.assetSymbol!!,
+                                    localQuery.atTimeMillis!!,
+                                    false,
+                                    localQuery.requestedPrice
+                                )
+                            CromIntent.REQUIRED_SELL_PRICE ->
+                                CromPriceQuestion(
+                                    localQuery.assetSymbol!!,
+                                    localQuery.atTimeMillis!!,
+                                    true,
+                                    localQuery.requestedPrice
+                                )
+                            else -> null
+                        }
                     val safeData = toolExecutor?.let { executor ->
                         buildString {
                             appendLine("Appdata från read-only-tools:")
@@ -99,8 +106,13 @@ class CromChatViewModel(
                                 appendLine(executor.execute(CromToolCall(CromReadOnlyTool.DECISION_EXPLANATION, it.assetSymbol, it.atTimeMillis)).toPromptContext())
                             }
                             priceQuestion?.let {
-                                val tool = if (it.isSell) CromReadOnlyTool.REQUIRED_SELL_PRICE else CromReadOnlyTool.REQUIRED_BUY_PRICE
-                                appendLine(executor.execute(CromToolCall(tool, it.assetSymbol, it.atTimeMillis)).toPromptContext())
+                                val tool = when {
+                                    it.isSell && it.requestedPrice != null -> CromReadOnlyTool.SELL_QUANTITY_AT_PRICE
+                                    it.isSell -> CromReadOnlyTool.REQUIRED_SELL_PRICE
+                                    it.requestedPrice != null -> CromReadOnlyTool.BUY_QUANTITY_AT_PRICE
+                                    else -> CromReadOnlyTool.REQUIRED_BUY_PRICE
+                                }
+                                appendLine(executor.execute(CromToolCall(tool, it.assetSymbol, it.atTimeMillis, it.requestedPrice)).toPromptContext())
                             }
                         }
                     }.orEmpty()

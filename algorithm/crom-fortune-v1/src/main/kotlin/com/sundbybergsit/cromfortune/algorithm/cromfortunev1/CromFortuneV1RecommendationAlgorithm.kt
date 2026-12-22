@@ -42,6 +42,11 @@ class CromFortuneV1RecommendationAlgorithm(
         currentStockPriceInStockCurrency: Double, commissionFeeInSek: Double,
         timeInMillis: Long,
     ): Recommendation? {
+        if (!currentStockPriceInStockCurrency.isFinite() || currentStockPriceInStockCurrency <= 0.0 ||
+            !rateInSek.isFinite() || rateInSek <= 0.0
+        ) {
+            return null
+        }
         val orders = stockEvents.filter { stockEvent -> stockEvent.stockOrder != null }.map { it.stockOrder!! }
         if (orders.isEmpty()) {
             // Dummy recommendation to mimic first buy
@@ -90,8 +95,10 @@ class CromFortuneV1RecommendationAlgorithm(
         var tradeQuantity =
             ((netQuantity / 10).coerceAtLeast(1))
                 .coerceAtMost((configuration.maxPurchaseOrderInSek / currentStockPriceInSek).toInt())
+                .coerceAtMost(netQuantity)
         var recommendation: Recommendation? = null
         var isOkToContinue = true
+        var sellIterationsRemaining = netQuantity
         var daysSinceLastBuy = Long.MAX_VALUE
         var daysSinceLastSale = Long.MAX_VALUE
         if (orders.last().orderAction == "Buy") {
@@ -100,38 +107,43 @@ class CromFortuneV1RecommendationAlgorithm(
             daysSinceLastSale = TimeUnit.MILLISECONDS.toDays(timeInMillis - orders.last().dateInMillis)
         }
         while (isOkToContinue) {
+            val sellQuantity = tradeQuantity.coerceAtMost(netQuantity)
             val pricePerStockAfterBuyInStockCurrency = ((netQuantity * averageCostInSek +
                     tradeQuantity * currentStockPriceInSek + commissionFeeInSek) /
                     (netQuantity + tradeQuantity)) / rateInSek
             if (isCurrentStockPriceHighEnoughToSell(
-                    tradeQuantity, currentStockPriceInStockCurrency,
+                    sellQuantity, currentStockPriceInStockCurrency,
                     totalPricePerStockInStockCurrency, commissionFeeInSek / rateInSek
                 ) &&
                 hasEnoughDaysElapsed(daysSinceLastSale)
             ) {
-                if (isNotOverSoldForMediumStockPriceIncrease(tradeQuantity, soldQuantity, grossQuantity) &&
-                    tradeWithinMaxPriceLimit(tradeQuantity, currentStockPriceInSek)
+                if (isNotOverSoldForMediumStockPriceIncrease(sellQuantity, soldQuantity, grossQuantity) &&
+                    tradeWithinMaxPriceLimit(sellQuantity, currentStockPriceInSek)
                 ) {
                     isOkToContinue = true
                     recommendation = Recommendation(
                         SellStockCommand(
                             timeInMillis, currency, stockName, currentStockPriceInStockCurrency,
-                            tradeQuantity, commissionFeeInSek
+                            sellQuantity, commissionFeeInSek
                         )
                     )
+                    sellIterationsRemaining -= 1
+                    if (sellIterationsRemaining <= 0) isOkToContinue = false
                     tradeQuantity += 1
                 } else {
-                    if (isNotOverSoldForHighStockPriceIncrease(tradeQuantity, soldQuantity, grossQuantity) &&
-                        tradeWithinMaxPriceLimit(tradeQuantity, currentStockPriceInSek) &&
+                    if (isNotOverSoldForHighStockPriceIncrease(sellQuantity, soldQuantity, grossQuantity) &&
+                        tradeWithinMaxPriceLimit(sellQuantity, currentStockPriceInSek) &&
                         hasEnoughDaysElapsed(daysSinceLastSale)
                     ) {
                         isOkToContinue = true
                         recommendation = Recommendation(
                             SellStockCommand(
                                 timeInMillis, currency, stockName, currentStockPriceInStockCurrency,
-                                tradeQuantity, commissionFeeInSek
+                                sellQuantity, commissionFeeInSek
                             )
                         )
+                        sellIterationsRemaining -= 1
+                        if (sellIterationsRemaining <= 0) isOkToContinue = false
                         tradeQuantity += 1
                     } else {
                         return recommendation

@@ -9,6 +9,10 @@ import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
 import com.sundbybergsit.cromfortune.data.portfolio.stocks.AssetEventRepository
 import com.sundbybergsit.cromfortune.data.portfolio.stocks.StockEventRepository
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromBuyPriceExplanation
+import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromBuyQuantityExplanation
+import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainBuyQuantityAtPrice
+import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromSellQuantityExplanation
+import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainSellQuantityAtPrice
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromDecisionExplanation
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromSellPriceExplanation
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainDecision
@@ -34,6 +38,8 @@ enum class CromReadOnlyTool {
     TRANSACTIONS,
     DECISION_EXPLANATION,
     REQUIRED_BUY_PRICE,
+    BUY_QUANTITY_AT_PRICE,
+    SELL_QUANTITY_AT_PRICE,
     REQUIRED_SELL_PRICE,
     CROM_SCORE
 }
@@ -41,7 +47,8 @@ enum class CromReadOnlyTool {
 data class CromToolCall(
     val tool: CromReadOnlyTool,
     val assetSymbol: String? = null,
-    val atTimeMillis: Long? = null
+    val atTimeMillis: Long? = null,
+    val requestedPrice: Double? = null
 )
 
 sealed interface CromToolResult {
@@ -49,6 +56,8 @@ sealed interface CromToolResult {
     data class TransactionList(val value: List<TransactionSummary>) : CromToolResult
     data class Decision(val value: CromDecisionExplanation) : CromToolResult
     data class BuyPrice(val value: CromBuyPriceExplanation) : CromToolResult
+    data class BuyQuantity(val value: CromBuyQuantityExplanation) : CromToolResult
+    data class SellQuantity(val value: CromSellQuantityExplanation) : CromToolResult
     data class SellPrice(val value: CromSellPriceExplanation) : CromToolResult
     data class CromScoreResult(val value: CromScore) : CromToolResult
     data class NotAvailable(val reason: String) : CromToolResult
@@ -61,6 +70,8 @@ interface CromDataTools {
     fun cromScore(): CromScore
     fun decisionExplanation(assetSymbol: String, atTimeMillis: Long): CromDecisionExplanation?
     fun requiredBuyPrice(assetSymbol: String, atTimeMillis: Long): CromBuyPriceExplanation?
+    fun buyQuantityAtPrice(assetSymbol: String, atTimeMillis: Long, requestedPrice: Double): CromBuyQuantityExplanation? = null
+    fun sellQuantityAtPrice(assetSymbol: String, atTimeMillis: Long, requestedPrice: Double): CromSellQuantityExplanation? = null
     fun requiredSellPrice(assetSymbol: String, atTimeMillis: Long): CromSellPriceExplanation?
 }
 
@@ -75,6 +86,10 @@ class CromReadOnlyToolExecutor(private val tools: CromDataTools) {
         CromReadOnlyTool.CROM_SCORE -> CromToolResult.CromScoreResult(tools.cromScore())
         CromReadOnlyTool.REQUIRED_BUY_PRICE -> tools.requiredBuyPrice(call.assetSymbol.orEmpty(), call.atTimeMillis ?: -1L)?.let(CromToolResult::BuyPrice)
             ?: CromToolResult.NotAvailable("Köpgräns kan inte beräknas med tillgängliga data.")
+        CromReadOnlyTool.BUY_QUANTITY_AT_PRICE -> tools.buyQuantityAtPrice(call.assetSymbol.orEmpty(), call.atTimeMillis ?: -1L, call.requestedPrice ?: Double.NaN)?.let(CromToolResult::BuyQuantity)
+            ?: CromToolResult.NotAvailable("Köpmängd kan inte beräknas med tillgängliga data.")
+        CromReadOnlyTool.SELL_QUANTITY_AT_PRICE -> tools.sellQuantityAtPrice(call.assetSymbol.orEmpty(), call.atTimeMillis ?: -1L, call.requestedPrice ?: Double.NaN)?.let(CromToolResult::SellQuantity)
+            ?: CromToolResult.NotAvailable("Säljmängd kan inte beräknas med tillgängliga data.")
         CromReadOnlyTool.REQUIRED_SELL_PRICE -> tools.requiredSellPrice(call.assetSymbol.orEmpty(), call.atTimeMillis ?: -1L)?.let(CromToolResult::SellPrice)
             ?: CromToolResult.NotAvailable("Säljgräns kan inte beräknas med tillgängliga data.")
         CromReadOnlyTool.DECISION_EXPLANATION -> {
@@ -114,6 +129,8 @@ fun CromToolResult.toPromptContext(): String = when (this) {
 
     is CromToolResult.CromScoreResult -> "CROM score: ${value.score} av 100. Detta visar hur väl historiska köp- och säljbeslut i portföljen överensstämmer med CROMs regler."
     is CromToolResult.BuyPrice -> "Köpgräns för ${value.assetSymbol}: högst ${value.formattedRequiredPriceAtMost} SEK. ${value.reason}"
+    is CromToolResult.BuyQuantity -> "Hypotetiskt köp för ${value.assetSymbol}: åtgärd=${value.action}, antal=${value.quantity}, pris=${value.price} SEK. ${value.reason}"
+    is CromToolResult.SellQuantity -> "Hypotetisk försäljning för ${value.assetSymbol}: åtgärd=${value.action}, antal=${value.quantity}, pris=${value.price} SEK. ${value.reason}"
     is CromToolResult.SellPrice -> when (value.status) {
         com.sundbybergsit.cromfortune.algorithm.cromfortunev1.SellPriceStatus.NO_HOLDING -> "Ingen säljkurs för ${value.assetSymbol}: Crom har ingen nettokvantitet att sälja. ${value.reason}"
         com.sundbybergsit.cromfortune.algorithm.cromfortunev1.SellPriceStatus.NO_THRESHOLD_FOUND -> "Ingen säljkurs hittades för ${value.assetSymbol} med nuvarande regler och historik. ${value.reason}"
@@ -209,6 +226,21 @@ class PortfolioCromDataTools(
 
     override fun requiredBuyPrice(assetSymbol: String, atTimeMillis: Long): CromBuyPriceExplanation? = explainPrice(assetSymbol, atTimeMillis) { algorithm, price, events ->
         algorithm.explainRequiredBuyPrice(price, 1.0, 0.0, events, atTimeMillis)
+    }
+
+    override fun buyQuantityAtPrice(assetSymbol: String, atTimeMillis: Long, requestedPrice: Double): CromBuyQuantityExplanation? = explainPrice(assetSymbol, atTimeMillis) { algorithm, price, events ->
+        algorithm.explainBuyQuantityAtPrice(
+            stockPrice = price,
+            hypotheticalPrice = requestedPrice,
+            currencyRateInSek = 1.0,
+            commissionFeeInSek = 0.0,
+            stockEvents = events,
+            timeInMillis = atTimeMillis
+        )
+    }
+
+    override fun sellQuantityAtPrice(assetSymbol: String, atTimeMillis: Long, requestedPrice: Double): CromSellQuantityExplanation? = explainPrice(assetSymbol, atTimeMillis) { algorithm, price, events ->
+        algorithm.explainSellQuantityAtPrice(price, requestedPrice, 1.0, 0.0, events, atTimeMillis)
     }
 
     override fun requiredSellPrice(assetSymbol: String, atTimeMillis: Long): CromSellPriceExplanation? = explainPrice(assetSymbol, atTimeMillis) { algorithm, price, events ->

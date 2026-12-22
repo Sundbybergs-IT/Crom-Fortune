@@ -15,7 +15,8 @@ enum class CromIntent {
 data class CromIntentQuery(
     val intent: CromIntent,
     val assetSymbol: String? = null,
-    val atTimeMillis: Long? = null
+    val atTimeMillis: Long? = null,
+    val requestedPrice: Double? = null
 )
 
 /** Parses only the classifier's constrained JSON; all values are validated locally. */
@@ -35,10 +36,13 @@ fun parseCromIntentJson(json: String): CromIntentQuery {
     val dateToken = Regex("\\\"date\\\"\\s*:\\s*\\\"([^\\\"]*)\\\"")
         .find(json)?.groupValues?.get(1)?.lowercase(Locale.ROOT)
     val date = dateToken?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val requestedPrice = Regex("\\\"price\\\"\\s*:\\s*\\\"?([0-9]+(?:[.,][0-9]+)?)")
+        .find(json)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
     return CromIntentQuery(
         intent = intent,
         assetSymbol = asset?.symbol,
-        atTimeMillis = date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+        atTimeMillis = date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+        requestedPrice = requestedPrice
     )
 }
 
@@ -48,7 +52,7 @@ Today is ${today}.
 Resolve relative dates such as idag, i dag, imorgon, i morgon, igår and yesterday using today's date.
 Resolve Swedish dates such as 15 juni 2025 to an absolute ISO date.
 The date field MUST contain only an absolute YYYY-MM-DD date or an empty string. Never return today, idag, tomorrow or relative words in date.
-Schema: {"intent":"REQUIRED_BUY_PRICE|REQUIRED_SELL_PRICE|HISTORICAL_DECISION|GENERAL_CHAT","asset":"symbol or company name or empty","date":"YYYY-MM-DD or empty"}
+Schema: {"intent":"REQUIRED_BUY_PRICE|REQUIRED_SELL_PRICE|HISTORICAL_DECISION|GENERAL_CHAT","asset":"symbol or company name or empty","date":"YYYY-MM-DD or empty","price":"optional numeric hypothetical price or empty"}
 Use REQUIRED_BUY_PRICE for asking at what price Crom would buy more.
 Use REQUIRED_SELL_PRICE for asking at what price Crom would sell.
 Use HISTORICAL_DECISION for why Crom bought, did not buy, sold, or did not sell.

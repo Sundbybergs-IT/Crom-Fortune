@@ -848,6 +848,34 @@ class CromFortuneV1RecommendationAlgorithmTest {
         assertNull(recommendation)
     }
 
+    @Test
+    fun `getRecommendation - sell quantity never exceeds remaining holding`() {
+        val currency = Currency.getInstance("SEK")
+        val buyOrder = StockOrder("Buy", currency.toString(), 0L, DOMESTIC_STOCK_NAME, 10.0, 10.0, 10)
+        val recommendation = algorithm.getRecommendation(
+            StockPrice(DOMESTIC_STOCK_NAME, currency, 1_000_000.0),
+            1.0, 0.0, listOf(buyOrder.toStockEvent()),
+            TimeUnit.MILLISECONDS.convert(CromFortuneV1RecommendationAlgorithm.MIN_FREEZE_PERIOD_IN_DAYS, TimeUnit.DAYS)
+        )
+
+        if (recommendation?.command is SellStockCommand) {
+            assertTrue((recommendation.command as SellStockCommand).quantity <= 10)
+        }
+    }
+
+    @Test
+    fun `getRecommendation - invalid price or currency rate terminates safely`() {
+        val currency = Currency.getInstance("SEK")
+        val buyOrder = StockOrder("Buy", currency.toString(), 0L, DOMESTIC_STOCK_NAME, 10.0, 10.0, 10)
+        val events = listOf(buyOrder.toStockEvent())
+        val freezePeriod = TimeUnit.MILLISECONDS.convert(
+            CromFortuneV1RecommendationAlgorithm.MIN_FREEZE_PERIOD_IN_DAYS, TimeUnit.DAYS
+        )
+
+        assertNull(algorithm.getRecommendation(StockPrice(DOMESTIC_STOCK_NAME, currency, 0.0), 1.0, 0.0, events, freezePeriod))
+        assertNull(algorithm.getRecommendation(StockPrice(DOMESTIC_STOCK_NAME, currency, 10.0), Double.NaN, 0.0, events, freezePeriod))
+    }
+
     private fun assertStockPrice(expected: Double, actual: Double) {
         assertTrue(message = "Expected stock price to be $expected but was $actual", block = { actual == expected })
     }
