@@ -21,6 +21,7 @@ class CromDataToolsTest {
         val tools = object : CromDataTools {
             override fun portfolioSnapshot() = PortfolioSnapshot("test", emptyList(), 0)
             override fun transactions() = emptyList<TransactionSummary>()
+            override fun cromScore() = CromScore(88)
             override fun decisionExplanation(assetSymbol: String, atTimeMillis: Long) = null
             override fun requiredBuyPrice(assetSymbol: String, atTimeMillis: Long) = null
             override fun requiredSellPrice(assetSymbol: String, atTimeMillis: Long) = null
@@ -34,6 +35,17 @@ class CromDataToolsTest {
             CromToolResult.TransactionList(emptyList()),
             executor.execute(CromToolCall(CromReadOnlyTool.TRANSACTIONS))
         )
+        assertEquals(
+            CromToolResult.CromScoreResult(CromScore(88)),
+            executor.execute(CromToolCall(CromReadOnlyTool.CROM_SCORE))
+        )
+    }
+
+    @Test
+    fun scorePromptIsDirectAndBilingualNeutral() {
+        val context = CromToolResult.CromScoreResult(CromScore(72)).toPromptContext()
+        assertTrue(context.contains("72"))
+        assertTrue(context.contains("CROM score"))
     }
 
     @Test

@@ -94,6 +94,7 @@ class CromChatViewModel(
                             if (decision != null) appendLine("Datum och tillgång är fastställda. Be inte om datum igen.")
                             appendLine(executor.execute(CromToolCall(CromReadOnlyTool.PORTFOLIO_SNAPSHOT)).toPromptContext())
                             appendLine(executor.execute(CromToolCall(CromReadOnlyTool.TRANSACTIONS)).toPromptContext())
+                            appendLine(executor.execute(CromToolCall(CromReadOnlyTool.CROM_SCORE)).toPromptContext())
                             decision?.let {
                                 appendLine(executor.execute(CromToolCall(CromReadOnlyTool.DECISION_EXPLANATION, it.assetSymbol, it.atTimeMillis)).toPromptContext())
                             }

@@ -1,24 +1,29 @@
 package com.sundbybergsit.cromfortune.data.ai
 
 import android.content.Context
+import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromFortuneV1AlgorithmConformanceScoreCalculator
+import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromFortuneV1RecommendationAlgorithm
+import com.sundbybergsit.cromfortune.data.marketdata.currencies.CurrencyRateRepository
 import com.sundbybergsit.cromfortune.data.marketdata.stocks.StockPriceRepository
 import com.sundbybergsit.cromfortune.data.portfolio.PortfolioRepository
 import com.sundbybergsit.cromfortune.data.portfolio.stocks.AssetEventRepository
+import com.sundbybergsit.cromfortune.data.portfolio.stocks.StockEventRepository
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromBuyPriceExplanation
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromDecisionExplanation
-import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromFortuneV1RecommendationAlgorithm
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromSellPriceExplanation
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainDecision
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainRequiredBuyPrice
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainRequiredSellPrice
 import com.sundbybergsit.cromfortune.domain.AssetCatalog
 import com.sundbybergsit.cromfortune.domain.AssetTransaction
+import com.sundbybergsit.cromfortune.domain.StockEvent
 import com.sundbybergsit.cromfortune.domain.AssetType
 import com.sundbybergsit.cromfortune.domain.StockPrice
 import java.util.Currency
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.runBlocking
 
 /**
  * Explicit allowlist of operations the model may request.
@@ -29,7 +34,8 @@ enum class CromReadOnlyTool {
     TRANSACTIONS,
     DECISION_EXPLANATION,
     REQUIRED_BUY_PRICE,
-    REQUIRED_SELL_PRICE
+    REQUIRED_SELL_PRICE,
+    CROM_SCORE
 }
 
 data class CromToolCall(
@@ -44,6 +50,7 @@ sealed interface CromToolResult {
     data class Decision(val value: CromDecisionExplanation) : CromToolResult
     data class BuyPrice(val value: CromBuyPriceExplanation) : CromToolResult
     data class SellPrice(val value: CromSellPriceExplanation) : CromToolResult
+    data class CromScoreResult(val value: CromScore) : CromToolResult
     data class NotAvailable(val reason: String) : CromToolResult
 }
 
@@ -51,6 +58,7 @@ sealed interface CromToolResult {
 interface CromDataTools {
     fun portfolioSnapshot(): PortfolioSnapshot
     fun transactions(): List<TransactionSummary>
+    fun cromScore(): CromScore
     fun decisionExplanation(assetSymbol: String, atTimeMillis: Long): CromDecisionExplanation?
     fun requiredBuyPrice(assetSymbol: String, atTimeMillis: Long): CromBuyPriceExplanation?
     fun requiredSellPrice(assetSymbol: String, atTimeMillis: Long): CromSellPriceExplanation?
@@ -64,6 +72,7 @@ class CromReadOnlyToolExecutor(private val tools: CromDataTools) {
     fun execute(call: CromToolCall): CromToolResult = when (call.tool) {
         CromReadOnlyTool.PORTFOLIO_SNAPSHOT -> CromToolResult.Portfolio(tools.portfolioSnapshot())
         CromReadOnlyTool.TRANSACTIONS -> CromToolResult.TransactionList(tools.transactions())
+        CromReadOnlyTool.CROM_SCORE -> CromToolResult.CromScoreResult(tools.cromScore())
         CromReadOnlyTool.REQUIRED_BUY_PRICE -> tools.requiredBuyPrice(call.assetSymbol.orEmpty(), call.atTimeMillis ?: -1L)?.let(CromToolResult::BuyPrice)
             ?: CromToolResult.NotAvailable("Köpgräns kan inte beräknas med tillgängliga data.")
         CromReadOnlyTool.REQUIRED_SELL_PRICE -> tools.requiredSellPrice(call.assetSymbol.orEmpty(), call.atTimeMillis ?: -1L)?.let(CromToolResult::SellPrice)
@@ -103,6 +112,7 @@ fun CromToolResult.toPromptContext(): String = when (this) {
         }
     }
 
+    is CromToolResult.CromScoreResult -> "CROM score: ${value.score} av 100. Detta visar hur väl historiska köp- och säljbeslut i portföljen överensstämmer med CROMs regler."
     is CromToolResult.BuyPrice -> "Köpgräns för ${value.assetSymbol}: högst ${value.formattedRequiredPriceAtMost} SEK. ${value.reason}"
     is CromToolResult.SellPrice -> when (value.status) {
         com.sundbybergsit.cromfortune.algorithm.cromfortunev1.SellPriceStatus.NO_HOLDING -> "Ingen säljkurs för ${value.assetSymbol}: Crom har ingen nettokvantitet att sälja. ${value.reason}"
@@ -124,6 +134,8 @@ fun CromToolResult.toPromptContext(): String = when (this) {
 
     is CromToolResult.NotAvailable -> "Data saknas: $reason"
 }
+
+data class CromScore(val score: Int)
 
 data class PortfolioSnapshot(
     val portfolioName: String,
@@ -153,6 +165,24 @@ class PortfolioCromDataTools(
     private val portfolioName: String = PortfolioRepository.DEFAULT_PORTFOLIO_NAME
 ) : CromDataTools {
     private val events = AssetEventRepository(context.applicationContext, portfolioName)
+    private val stockEvents = StockEventRepository(context.applicationContext, portfolioName)
+
+    override fun cromScore(): CromScore = CromScore(
+        runBlocking {
+            val algorithm = CromFortuneV1RecommendationAlgorithm()
+            CromFortuneV1AlgorithmConformanceScoreCalculator().getScore(
+                recommendationAlgorithm = algorithm,
+                stockEvents = stockEvents().filter { event ->
+                    event.stockOrder?.let { algorithm.supports(it.assetType) } ?: true
+                }.toSet(),
+                currencyRateApi = CurrencyRateRepository
+            ).score
+        }
+    )
+
+    private fun stockEvents(): List<StockEvent> = stockEvents.listOfStockNames().flatMap { stockName ->
+        stockEvents.list(stockName)
+    }
 
     override fun portfolioSnapshot(): PortfolioSnapshot {
         val holdings = events.assetIds().mapNotNull { assetId ->
