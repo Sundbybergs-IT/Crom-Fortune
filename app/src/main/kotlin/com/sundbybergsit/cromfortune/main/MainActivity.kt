@@ -34,6 +34,8 @@ class MainActivity : ComponentActivity(), Taggable {
         AppUpdateManagerFactory.create(this)
     }
     private var updateFlowStarted = false
+    private var lastUpdateFlowAttemptVersionCode: Int? = null
+    private var updateCheckInProgress = false
     private var updateReadySnackShown = false
 
     private val activityResultLauncher =
@@ -86,7 +88,10 @@ class MainActivity : ComponentActivity(), Taggable {
     }
 
     private fun checkForAppUpdate() {
+        if (updateCheckInProgress || updateFlowStarted) return
+        updateCheckInProgress = true
         appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
+            updateCheckInProgress = false
             when {
                 appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED -> {
                     showUpdateReadySnack()
@@ -109,14 +114,17 @@ class MainActivity : ComponentActivity(), Taggable {
                 else -> scheduleReviewPrompt()
             }
         }.addOnFailureListener { exception ->
+            updateCheckInProgress = false
             Log.w(TAG, "Could not check for in-app update.", exception)
             scheduleReviewPrompt()
         }
     }
 
     private fun startFlexibleUpdate(appUpdateInfo: com.google.android.play.core.appupdate.AppUpdateInfo) {
-        if (updateFlowStarted) return
+        val availableVersionCode = appUpdateInfo.availableVersionCode()
+        if (updateFlowStarted || lastUpdateFlowAttemptVersionCode == availableVersionCode) return
         updateFlowStarted = true
+        lastUpdateFlowAttemptVersionCode = availableVersionCode
         appUpdateManager.startUpdateFlowForResult(
             appUpdateInfo,
             activityResultLauncher,
