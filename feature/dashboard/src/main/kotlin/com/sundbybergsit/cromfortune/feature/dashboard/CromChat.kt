@@ -49,6 +49,7 @@ fun CromChatScreen(
     val messages by viewModel.messages.collectAsState()
     val isSending by viewModel.isSending.collectAsState()
     val error by viewModel.error.collectAsState()
+    val coreAiAvailable by viewModel.coreAiAvailable.collectAsState()
     val unavailableMessage = stringResource(R.string.dashboard_crom_chat_unavailable)
     val unavailableDetails = stringResource(R.string.dashboard_crom_chat_unavailable_details)
     val userLabel = stringResource(R.string.dashboard_crom_chat_user)
@@ -108,7 +109,8 @@ fun CromChatScreen(
                         .width(180.dp)
                         .aspectRatio(646f / 1120f),
                     mood = AiCromMood.Neutral,
-                    userPortfolioIsWorthMore = false
+                    userPortfolioIsWorthMore = false,
+                    coreAiAvailable = coreAiAvailable,
                 )
             }
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {

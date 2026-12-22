@@ -12,6 +12,7 @@ import com.sundbybergsit.cromfortune.data.ai.CromReadOnlyTool
 import com.sundbybergsit.cromfortune.data.ai.CromReadOnlyToolExecutor
 import com.sundbybergsit.cromfortune.data.ai.CromToolCall
 import com.sundbybergsit.cromfortune.data.ai.LocalCromIntentClassifier
+import com.sundbybergsit.cromfortune.data.ai.LocalCromIntentState
 import com.sundbybergsit.cromfortune.data.ai.parseCromDecisionQuestion
 import com.sundbybergsit.cromfortune.data.ai.parseCromPriceQuestion
 import com.sundbybergsit.cromfortune.data.ai.toPromptContext
@@ -43,6 +44,15 @@ class CromChatViewModel(
 
     private val _error = MutableStateFlow<ChatError?>(null)
     val error: StateFlow<ChatError?> = _error.asStateFlow()
+
+    private val _coreAiAvailable = MutableStateFlow(false)
+    val coreAiAvailable: StateFlow<Boolean> = _coreAiAvailable.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _coreAiAvailable.value = classifier.status() is LocalCromIntentState.Available
+        }
+    }
 
     fun sendQuestion(question: String) {
         val trimmedQuestion = question.trim()

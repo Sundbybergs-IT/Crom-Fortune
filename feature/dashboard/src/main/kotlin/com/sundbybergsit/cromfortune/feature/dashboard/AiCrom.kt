@@ -36,7 +36,12 @@ enum class AiCromMood { Neutral, Happy, Angry }
 
 /** Fully code-drawn character. No bitmap is used as its base. */
 @Composable
-fun AiCrom(modifier: Modifier = Modifier, mood: AiCromMood, userPortfolioIsWorthMore: Boolean) {
+fun AiCrom(
+    modifier: Modifier = Modifier,
+    mood: AiCromMood,
+    userPortfolioIsWorthMore: Boolean,
+    coreAiAvailable: Boolean = false,
+) {
     val expressionAnimation = remember { Animatable(0f) }
     val expression = expressionAnimation.value
     var isInitialMood by remember { mutableStateOf(true) }
@@ -560,6 +565,19 @@ fun AiCrom(modifier: Modifier = Modifier, mood: AiCromMood, userPortfolioIsWorth
         drawLine(seam.copy(alpha = .65f), Offset(w * .5f, h * .04f + y), Offset(w * .5f, h * .75f + y), w * .004f)
 
         drawLine(seam, Offset(w * .26f, h * .12f + y), Offset(w * .23f, h * .46f + y), w * .005f)
+
+        if (coreAiAvailable) {
+            val symbolY = h * .25f + y
+            val symbol = Path().apply {
+                moveTo(w * .50f, symbolY - w * .035f)
+                lineTo(w * .535f, symbolY)
+                lineTo(w * .50f, symbolY + w * .035f)
+                lineTo(w * .465f, symbolY)
+                close()
+            }
+            drawPath(symbol, eyeColor)
+            drawPath(symbol, seam, style = Stroke(w * .004f))
+        }
         drawLine(seam, Offset(w * .74f, h * .12f + y), Offset(w * .77f, h * .46f + y), w * .005f)
         repeat(5) { i ->
             drawLine(seam, Offset(w * (.68f + i * .018f), h * .18f + y), Offset(w * (.68f + i * .018f), h * .225f + y), w * .008f)
