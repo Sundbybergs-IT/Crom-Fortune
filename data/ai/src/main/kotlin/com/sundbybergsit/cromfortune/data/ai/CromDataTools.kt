@@ -15,6 +15,7 @@ import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromSellQuantityExp
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainSellQuantityAtPrice
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromDecisionExplanation
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromSellPriceExplanation
+import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.SellPriceStatus
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainDecision
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainRequiredBuyPrice
 import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.explainRequiredSellPrice
@@ -128,12 +129,19 @@ fun CromToolResult.toPromptContext(): String = when (this) {
     }
 
     is CromToolResult.CromScoreResult -> "CROM score: ${value.score} av 100. Detta visar hur väl historiska köp- och säljbeslut i portföljen överensstämmer med CROMs regler."
-    is CromToolResult.BuyPrice -> "Köpgräns för ${value.assetSymbol}: högst ${value.formattedRequiredPriceAtMost} SEK. ${value.reason}"
+    is CromToolResult.BuyPrice -> if (value.requiredPriceAtMost != null) {
+        "Köpgräns för ${value.assetSymbol}: högst ${value.formattedRequiredPriceAtMost} SEK. " +
+            "Aktuell kurs är ${value.currentPrice} SEK. ${value.reason}"
+    } else {
+        "Ingen köpgräns enligt Croms regler för ${value.assetSymbol}. " +
+            "Aktuell kurs är ${value.currentPrice} SEK. ${value.reason} " +
+            "Detta betyder att prisdata finns men att ingen giltig köporder hittades; kalla inte detta saknad data."
+    }
     is CromToolResult.BuyQuantity -> "Hypotetiskt köp för ${value.assetSymbol}: åtgärd=${value.action}, antal=${value.quantity}, pris=${value.price} SEK. ${value.reason}"
     is CromToolResult.SellQuantity -> "Hypotetisk försäljning för ${value.assetSymbol}: åtgärd=${value.action}, antal=${value.quantity}, pris=${value.price} SEK. ${value.reason}"
     is CromToolResult.SellPrice -> when (value.status) {
-        com.sundbybergsit.cromfortune.algorithm.cromfortunev1.SellPriceStatus.NO_HOLDING -> "Ingen säljkurs för ${value.assetSymbol}: Crom har ingen nettokvantitet att sälja. ${value.reason}"
-        com.sundbybergsit.cromfortune.algorithm.cromfortunev1.SellPriceStatus.NO_THRESHOLD_FOUND -> "Ingen säljkurs hittades för ${value.assetSymbol} med nuvarande regler och historik. ${value.reason}"
+        SellPriceStatus.NO_HOLDING -> "Ingen säljkurs för ${value.assetSymbol}: Crom har ingen nettokvantitet att sälja. ${value.reason}"
+        SellPriceStatus.NO_THRESHOLD_FOUND -> "Ingen säljkurs hittades för ${value.assetSymbol} med nuvarande regler och historik. ${value.reason}"
         else -> "Säljgräns för ${value.assetSymbol}: minst ${value.requiredPriceAtLeast?.let { "%.2f".format(java.util.Locale.ROOT, it) } ?: "okänd"} SEK. ${value.reason}"
     }
 

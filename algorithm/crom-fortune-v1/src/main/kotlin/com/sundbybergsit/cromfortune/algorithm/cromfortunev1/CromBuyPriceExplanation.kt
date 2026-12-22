@@ -66,5 +66,15 @@ fun CromFortuneV1RecommendationAlgorithm.explainRequiredBuyPrice(
         val result = getRecommendation(stockPrice.copy(price = candidate), currencyRateInSek, commissionFeeInSek, stockEvents, timeInMillis)?.command
         if (result is BuyStockCommand) low = candidate else high = candidate
     }
-    return CromBuyPriceExplanation(stockPrice.stockSymbol, timeInMillis, current, low.takeIf { it > 0.000001 }, if (low > 0.000001) "Köp blir möjligt vid denna prisnivå, om övriga villkor förblir oförändrade." else "Ingen köpgräns kunde beräknas från tillgänglig historik.")
+    return CromBuyPriceExplanation(
+        assetSymbol = stockPrice.stockSymbol,
+        evaluatedAtMillis = timeInMillis,
+        currentPrice = current,
+        requiredPriceAtMost = low.takeIf { it > 0.000001 },
+        reason = if (low > 0.000001) {
+            "Köp blir möjligt vid denna prisnivå, om övriga villkor förblir oförändrade."
+        } else {
+            "Prisdata och historik finns, men Croms regler ger ingen giltig köporder vid någon lägre prisnivå."
+        }
+    )
 }

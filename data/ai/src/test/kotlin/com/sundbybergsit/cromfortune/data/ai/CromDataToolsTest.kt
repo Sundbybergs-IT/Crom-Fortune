@@ -1,5 +1,6 @@
 package com.sundbybergsit.cromfortune.data.ai
 
+import com.sundbybergsit.cromfortune.algorithm.cromfortunev1.CromBuyPriceExplanation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -46,6 +47,41 @@ class CromDataToolsTest {
         val context = CromToolResult.CromScoreResult(CromScore(72)).toPromptContext()
         assertTrue(context.contains("72"))
         assertTrue(context.contains("CROM score"))
+    }
+
+    @Test
+    fun unavailableBuyThresholdExplainsThatRulesBlockedTheOrder() {
+        val context = CromToolResult.BuyPrice(
+            CromBuyPriceExplanation(
+                assetSymbol = "SALT-B.ST",
+                evaluatedAtMillis = 1L,
+                currentPrice = 4.25,
+                requiredPriceAtMost = null,
+                reason = "Prisdata och historik finns, men Croms regler ger ingen giltig köporder vid någon lägre prisnivå."
+            )
+        ).toPromptContext()
+
+        assertTrue(context.contains("Ingen köpgräns enligt Croms regler"))
+        assertTrue(context.contains("4.25"))
+        assertTrue(context.contains("Prisdata och historik finns"))
+        assertFalse(context.contains("Data saknas"))
+    }
+
+    @Test
+    fun availableBuyThresholdIncludesCurrentPrice() {
+        val context = CromToolResult.BuyPrice(
+            CromBuyPriceExplanation(
+                assetSymbol = "SALT-B.ST",
+                evaluatedAtMillis = 1L,
+                currentPrice = 4.25,
+                requiredPriceAtMost = 3.40,
+                reason = "Köp blir möjligt vid denna prisnivå."
+            )
+        ).toPromptContext()
+
+        assertTrue(context.contains("Köpgräns för SALT-B.ST"))
+        assertTrue(context.contains("3.40"))
+        assertTrue(context.contains("Aktuell kurs är 4.25 SEK"))
     }
 
     @Test

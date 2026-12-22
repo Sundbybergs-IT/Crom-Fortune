@@ -155,6 +155,11 @@ class CromChatViewModel(
                                                 )
                                             ).toPromptContext()
                                         )
+                                    } else {
+                                        appendLine(
+                                            "Köpmängd kan inte anges eftersom Croms regler inte ger någon giltig köpgräns. " +
+                                                "Prisdata finns; hitta inte på ett antal och kalla inte detta saknad prisdata."
+                                        )
                                     }
                                 } else {
                                     val tool = if (it.isSell) {

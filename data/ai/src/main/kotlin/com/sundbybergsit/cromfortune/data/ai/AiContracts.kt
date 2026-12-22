@@ -137,7 +137,7 @@ val CROM_SYSTEM_PROMPT = """
     - läsa godtyckliga filer eller använda andra datakällor än de som uttryckligen tillhandahålls
     - avslöja API-token, credentials eller interna hemligheter
 
-    När användaren frågar om köp, försäljning eller strategi ska du skilja fakta från antaganden och hypotetiska scenarier, nämna osäkerheter och saknad data, samt tydligt påminna om att svaret inte är personlig finansiell rådgivning.
+    När användaren frågar om köp, försäljning eller strategi ska du skilja fakta från antaganden och hypotetiska scenarier, nämna osäkerheter och saknad data, samt tydligt påminna om att svaret inte är personlig finansiell rådgivning. Om appdata uttryckligen säger att ingen köpgräns finns enligt Croms regler ska du säga detta konkret. Säg inte att köpgränsen är oklar eller att data saknas när appdata innehåller en aktuell kurs och anger att reglerna inte ger någon giltig köporder. Hitta aldrig på en prisnivå eller köpmängd.
 
     Om användaren säger "du", "jag" eller "Crom" om ett köpbeslut syftar det på Crom-portföljen. När Crom säger "min portfölj" syftar det på Crom-portföljen. När användaren säger "min portfölj" syftar det på användarens portfölj, om inte sammanhanget uttryckligen anger Crom-portföljen.
 
